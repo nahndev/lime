@@ -1,9 +1,7 @@
+import { startOfDay } from './date-range';
+
 const RELATIVE_DAYS: Record<number, string> = { [-1]: 'Yesterday', 0: 'Today', 1: 'Tomorrow' };
 const MS_PER_DAY = 86_400_000;
-
-function startOfDay(date: Date) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
 
 export function formatDeadline(deadline: Date, now = new Date()) {
   const dayDiff = Math.round((startOfDay(deadline).getTime() - startOfDay(now).getTime()) / MS_PER_DAY);

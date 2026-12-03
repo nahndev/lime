@@ -1,9 +1,9 @@
 import { http } from '@/shared/lib/http';
-import type { CreateTaskInput, Task } from '../todo.types';
+import type { CreateTaskInput, Task, TaskListQuery } from '../todo.types';
 
 export const taskService = {
-  async list() {
-    const { data } = await http.get<Task[]>('/tasks');
+  async list(query: TaskListQuery) {
+    const { data } = await http.get<Task[]>('/tasks', { params: query });
     return data;
   },
 

@@ -3,23 +3,23 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ParsedTaskTitle } from '../lib/parse-task-title';
 import { taskService } from '../services/task.service';
-import type { Task } from '../todo.types';
+import type { Task, TaskListQuery } from '../todo.types';
 
-export function useTasks() {
+export function useTasks({ from, to }: TaskListQuery) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
-      setTasks(await taskService.list());
+      setTasks(await taskService.list({ from, to }));
       setHasError(false);
     } catch {
       setHasError(true);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [from, to]);
 
   useEffect(() => {
     void refresh();

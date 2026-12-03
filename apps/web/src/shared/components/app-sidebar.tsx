@@ -2,7 +2,10 @@ import Link from 'next/link';
 import { SidebarLink } from './sidebar-link';
 import { Typography } from './typography';
 
-const tools = [{ href: '/todo', label: 'Todo' }];
+const tools = [
+  { href: '/todo', label: 'Todo' },
+  { href: '/history', label: 'History' },
+];
 
 export function AppSidebar() {
   return (
