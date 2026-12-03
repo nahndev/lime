@@ -41,7 +41,7 @@ export function TaskTitleEditor({ placeholder, onChange, onSubmit }: TaskTitleEd
                   {placeholder}
                 </Typography>
               }
-              className="overflow-hidden rounded-md border border-neutral-300 px-3 py-2 text-sm whitespace-pre outline-none focus:border-neutral-900"
+              className="overflow-hidden rounded-md border border-neutral-300 px-3 py-2 text-sm whitespace-pre outline-none focus:border-primary"
             />
           }
           ErrorBoundary={LexicalErrorBoundary}

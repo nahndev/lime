@@ -45,7 +45,7 @@ export function TaskQuickAdd({ onCreate }: TaskQuickAddProps) {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="rounded-md bg-neutral-900 px-4 py-2 text-white transition-colors hover:bg-neutral-700 disabled:opacity-40"
+          className="rounded-md bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-40"
         >
           <Typography as="span" className="font-medium">
             Add task
