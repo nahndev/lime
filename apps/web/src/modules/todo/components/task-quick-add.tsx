@@ -22,10 +22,15 @@ export function TaskQuickAdd({ onCreate }: TaskQuickAddProps) {
     if (!task.title || isSubmittingRef.current) return;
 
     isSubmittingRef.current = true;
-    await onCreate(task);
-    isSubmittingRef.current = false;
-    setValue('');
-    setEditorKey((key) => key + 1);
+    try {
+      await onCreate(task);
+      setValue('');
+      setEditorKey((key) => key + 1);
+    } catch {
+      // Keep the title for a retry; the page shows the error.
+    } finally {
+      isSubmittingRef.current = false;
+    }
   }, [value, onCreate]);
 
   function handleSubmit(event: FormEvent) {

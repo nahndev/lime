@@ -1,54 +1,45 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ParsedTaskTitle } from '../lib/parse-task-title';
 import { taskService } from '../services/task.service';
-import type { Task, TaskListQuery } from '../todo.types';
+import type { TaskListQuery } from '../todo.types';
+
+const TASKS_KEY = 'tasks';
 
 export function useTasks({ from, to }: TaskListQuery) {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
+  const queryClient = useQueryClient();
+  const tasksQuery = useQuery({
+    queryKey: [TASKS_KEY, { from, to }],
+    queryFn: ({ signal }) => taskService.list({ from, to }, signal),
+    placeholderData: keepPreviousData,
+  });
 
-  const refresh = useCallback(async () => {
-    try {
-      setTasks(await taskService.list({ from, to }));
-      setHasError(false);
-    } catch {
-      setHasError(true);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [from, to]);
+  const invalidateTasks = () => queryClient.invalidateQueries({ queryKey: [TASKS_KEY] });
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  const createMutation = useMutation({
+    mutationFn: ({ title, deadline }: ParsedTaskTitle) =>
+      taskService.create({ title, deadline: deadline?.toISOString() }),
+    onSettled: invalidateTasks,
+  });
+  const completeMutation = useMutation({
+    mutationFn: ({ id, isCompleted }: { id: string; isCompleted: boolean }) =>
+      taskService.setCompleted(id, isCompleted),
+    onSettled: invalidateTasks,
+  });
+  const removeMutation = useMutation({
+    mutationFn: (id: string) => taskService.remove(id),
+    onSettled: invalidateTasks,
+  });
 
-  const run = useCallback(
-    async (action: () => Promise<unknown>) => {
-      try {
-        await action();
-      } catch {
-        setHasError(true);
-      }
-      await refresh();
+  return {
+    tasks: tasksQuery.data ?? [],
+    isLoading: tasksQuery.isPending,
+    hasError: [tasksQuery, createMutation, completeMutation, removeMutation].some((state) => state.isError),
+    createTask: async (task: ParsedTaskTitle) => {
+      await createMutation.mutateAsync(task);
     },
-    [refresh],
-  );
-
-  const createTask = useCallback(
-    ({ title, deadline }: ParsedTaskTitle) =>
-      run(() => taskService.create({ title, deadline: deadline?.toISOString() })),
-    [run],
-  );
-
-  const setCompleted = useCallback(
-    (id: string, isCompleted: boolean) => run(() => taskService.setCompleted(id, isCompleted)),
-    [run],
-  );
-
-  const removeTask = useCallback((id: string) => run(() => taskService.remove(id)), [run]);
-
-  return { tasks, isLoading, hasError, createTask, setCompleted, removeTask };
+    setCompleted: (id: string, isCompleted: boolean) => completeMutation.mutate({ id, isCompleted }),
+    removeTask: (id: string) => removeMutation.mutate(id),
+  };
 }
