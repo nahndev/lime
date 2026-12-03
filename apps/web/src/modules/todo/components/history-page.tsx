@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/shared/components/page-header';
 import { Typography } from '@/shared/components/typography';
+import { useNow } from '../hooks/use-now';
 import { useTasks } from '../hooks/use-tasks';
 import { addWeeks, formatWeek, startOfWeek } from '../lib/date-range';
 import { NO_HIGHLIGHTS } from '../lib/find-task-highlights';
@@ -11,7 +12,7 @@ import { TaskBoard } from './task-board';
 
 
 export function HistoryPage() {
-  const [currentWeek] = useState(() => startOfWeek(new Date()));
+  const currentWeek = startOfWeek(useNow());
   const [weekStart, setWeekStart] = useState(currentWeek);
   const isCurrentWeek = weekStart.getTime() === currentWeek.getTime();
   const { tasks, isLoading, hasError, setCompleted, removeTask } = useTasks({

@@ -1,19 +1,20 @@
 'use client';
 
-import { useState } from 'react';
 import { PageHeader } from '@/shared/components/page-header';
+import { useNow } from '../hooks/use-now';
+import { useTaskHighlights } from '../hooks/use-task-highlights';
 import { useTasks } from '../hooks/use-tasks';
 import { addDays, startOfDay } from '../lib/date-range';
-import { findTaskHighlights } from '../lib/find-task-highlights';
 import { TaskBoard } from './task-board';
 import { TaskQuickAdd } from './task-quick-add';
 
 export function TodoPage() {
-  const [today] = useState(() => startOfDay(new Date()));
+  const today = startOfDay(useNow());
   const { tasks, isLoading, hasError, createTask, setCompleted, removeTask } = useTasks({
     from: today.toISOString(),
     to: addDays(today, 1).toISOString(),
   });
+  const highlights = useTaskHighlights(tasks);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -24,7 +25,7 @@ export function TodoPage() {
         isLoading={isLoading}
         hasError={hasError}
         emptyText="No tasks yet."
-        highlights={findTaskHighlights(tasks)}
+        highlights={highlights}
         onToggle={setCompleted}
         onRemove={removeTask}
       />
