@@ -1,0 +1,60 @@
+# Dua
+
+Monorepo Next.js + NestJS (pnpm workspaces + Turborepo), TypeScript.
+
+## Structure
+
+```
+.
+├── apps/
+│   ├── web/                 # Next.js (App Router) + Tailwind 4, http://localhost:3000
+│   └── api/                 # NestJS, http://localhost:3001/rest
+│       └── src/modules/     # <module>/<module>.{module,controller,service,repository}.ts
+├── packages/
+│   ├── constants/           # @dua/constants: shared constants, error codes
+│   ├── eslint-config/       # @dua/eslint-config
+│   └── tsconfig/            # @dua/tsconfig: base, library, nestjs, nextjs, react-library
+├── changelogs/              # tickets: <version>/<name>.md
+└── docs/
+```
+
+## Database
+
+PostgreSQL + Prisma 7 (`apps/api`, driver adapter `@prisma/adapter-pg`).
+
+- Schema: `apps/api/prisma/schema.prisma`, migrations: `apps/api/prisma/migrations/`, config: `apps/api/prisma.config.ts`.
+- Client is generated to `apps/api/src/generated/prisma` (git-ignored; runs on `pnpm install`, `build`, `typecheck`).
+- Inject `PrismaService` (global `PrismaModule`) in repositories only.
+- Tables/columns are `snake_case`: map models with `@@map` / `@map`.
+
+```bash
+pnpm db:apply --name <n>                      # after editing schema.prisma: generate + migrate
+
+docker compose up -d                          # Postgres on localhost:5432 (dua/dua)
+pnpm --filter @dua/api db:migrate --name <n>  # create + apply a migration (dev)
+pnpm --filter @dua/api db:deploy              # apply migrations (prod)
+pnpm --filter @dua/api db:generate            # regenerate client
+pnpm --filter @dua/api db:studio
+```
+
+## Running the project
+
+Requires Node >= 22 (`.nvmrc`) and pnpm 10.
+
+```bash
+pnpm install
+pnpm dev        # web (http://localhost:3000) + api (http://localhost:3001/rest)
+pnpm build
+pnpm lint
+pnpm typecheck
+pnpm test
+```
+
+- The api listens on `PORT` (default `3001`) with the `/rest` prefix, e.g. `GET /rest/health`.
+- The web app reaches the api through the `/rest/core/:path*` rewrite in `apps/web/next.config.ts` (`API_URL`).
+- Env: copy `apps/api/.env.example` → `apps/api/.env`, `apps/web/.env.example` → `apps/web/.env.local`.
+
+## Shared packages
+
+- `@dua/constants`: constants, error codes (`ErrorCode`)
+- `@dua/eslint-config`, `@dua/tsconfig`: lint / tsconfig presets

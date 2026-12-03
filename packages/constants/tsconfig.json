@@ -1,0 +1,4 @@
+{
+  "extends": "@dua/tsconfig/library.json",
+  "include": ["src"]
+}
