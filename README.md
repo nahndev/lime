@@ -1,5 +1,17 @@
 # Dua
 
+A collection of everyday tools for office employees, gathered in one web app so daily work (tasks, notes, routines...) lives in one place instead of many separate apps.
+
+## Tools
+
+| Tool | Status  | Description                                                                 |
+| ---- | ------- | --------------------------------------------------------------------------- |
+| Todo | Planned | Task manager inspired by Todoist: projects, tasks, due dates and priorities |
+
+Each tool is a business module (`apps/api/src/modules/<tool>` + `apps/web/src/modules/<tool>`) with its own entry in the app sidebar. Add a new one with `/module`.
+
+## Tech stack
+
 Monorepo Next.js + NestJS (pnpm workspaces + Turborepo), TypeScript.
 
 ## Structure
@@ -8,6 +20,10 @@ Monorepo Next.js + NestJS (pnpm workspaces + Turborepo), TypeScript.
 .
 ├── apps/
 │   ├── web/                 # Next.js (App Router) + Tailwind 4, http://localhost:3000
+│   │   └── src/
+│   │       ├── app/(main)/      # routes rendered inside the sidebar layout
+│   │       ├── modules/<tool>/  # one folder per tool, exposed through index.ts
+│   │       └── shared/          # app-sidebar, typography, page-header, lib/cn
 │   └── api/                 # NestJS, http://localhost:3001/rest
 │       └── src/modules/     # <module>/<module>.{module,controller,service,repository}.ts
 ├── packages/
