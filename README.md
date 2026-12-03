@@ -6,7 +6,7 @@ A collection of everyday tools for office employees, gathered in one web app so 
 
 | Tool | Status  | Description                                                                 |
 | ---- | ------- | --------------------------------------------------------------------------- |
-| Todo | Planned | Task manager inspired by Todoist: projects, tasks, due dates and priorities |
+| Todo | Available | Quick task capture inspired by Todoist: time in the title (`22/11`, `12:20`, `3pm`, `tomorrow`, `now`...) becomes the deadline |
 
 Each tool is a business module (`apps/api/src/modules/<tool>` + `apps/web/src/modules/<tool>`) with its own entry in the app sidebar. Add a new one with `/module`.
 
