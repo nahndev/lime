@@ -21,12 +21,16 @@
 
 ## Acceptance Criteria
 
-- [ ] Because the
-- [ ]
-- [ ]
+- [x] Change the `deadline` into `startAt` column
+- [x] Tasks is `pending` is when start < now and not complete
+- [x] If task with `startAt` < now and previous task not complete -> highlight it
+- [x] Default loading is load `all` open tasks + start in today
 
 ## Solutions
 
-- [ ]
-- [ ]
-- [ ]
+- [x] DB: column `deadline` renamed to `start_at` (Prisma `startAt`), index `tasks_deadline_idx` → `tasks_start_at_idx`; data kept (migration `20261203200000_rename_task_deadline_to_start_at`).
+- [x] Api: `CreateTaskDto.startAt`, `TaskResponseDto.startAt`; range filter (`startAt`, `createdAt`, `completedAt` in `[from, to)` + every open task) and sort (`startAt` asc, none last, then `createdAt`) unchanged otherwise; Swagger texts updated.
+- [x] Pending (agreed: status only, no UI): `lib/is-pending.ts` → `startAt < now` and not completed. The red "overdue" time style is removed.
+- [x] Highlight (agreed): `lib/find-task-highlights.ts` (was `find-next-task-ids`) → `currentIds` = open task(s) with the earliest start (running: blue row + spinner; the soonest upcoming one when none has started), `delayedIds` = other pending tasks, started while an earlier one is still open (red text only: `text-destructive`). History passes `NO_HIGHLIGHTS`.
+- [x] Todo page loads `[startOfToday, startOfTomorrow)`: every open task + tasks starting, created or completed today (completed tasks starting later no longer show).
+- [x] Web: `Task.startAt`, `ParsedTaskTitle.startAt`, `formatStartAt` (`lib/format-start-at.ts`), quick add preview `Start: … · Title: …`, History description "Tasks starting, created or completed in a week."
