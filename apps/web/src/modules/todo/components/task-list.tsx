@@ -5,11 +5,12 @@ import { TaskItem } from './task-item';
 type TaskListProps = {
   title: string;
   tasks: Task[];
+  nextTaskIds: Set<string>;
   onToggle: (id: string, isCompleted: boolean) => void;
   onRemove: (id: string) => void;
 };
 
-export function TaskList({ title, tasks, onToggle, onRemove }: TaskListProps) {
+export function TaskList({ title, tasks, nextTaskIds, onToggle, onRemove }: TaskListProps) {
   if (tasks.length === 0) return null;
 
   return (
@@ -19,7 +20,7 @@ export function TaskList({ title, tasks, onToggle, onRemove }: TaskListProps) {
       </Typography>
       <ul>
         {tasks.map((task) => (
-          <TaskItem key={task.id} task={task} onToggle={onToggle} onRemove={onRemove} />
+          <TaskItem key={task.id} task={task} isNext={nextTaskIds.has(task.id)} onToggle={onToggle} onRemove={onRemove} />
         ))}
       </ul>
     </section>
