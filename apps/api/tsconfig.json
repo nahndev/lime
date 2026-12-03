@@ -1,5 +1,5 @@
 {
-  "extends": "@dua/tsconfig/nestjs.json",
+  "extends": "@lime/tsconfig/nestjs.json",
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",

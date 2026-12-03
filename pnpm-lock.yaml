@@ -17,7 +17,7 @@ importers:
 
   apps/api:
     dependencies:
-      '@dua/constants':
+      '@lime/constants':
         specifier: workspace:*
         version: link:../../packages/constants
       '@nestjs/common':
@@ -51,10 +51,10 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@dua/eslint-config':
+      '@lime/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@dua/tsconfig':
+      '@lime/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@nestjs/cli':
@@ -87,7 +87,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@dua/constants':
+      '@lime/constants':
         specifier: workspace:*
         version: link:../../packages/constants
       '@lexical/react':
@@ -127,10 +127,10 @@ importers:
         specifier: ^3.1.1
         version: 3.1.1(react@19.3.1)
     devDependencies:
-      '@dua/eslint-config':
+      '@lime/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@dua/tsconfig':
+      '@lime/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@tailwindcss/postcss':
@@ -163,10 +163,10 @@ importers:
 
   packages/constants:
     devDependencies:
-      '@dua/eslint-config':
+      '@lime/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@dua/tsconfig':
+      '@lime/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
       eslint:

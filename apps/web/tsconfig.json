@@ -1,5 +1,5 @@
 {
-  "extends": "@dua/tsconfig/nextjs.json",
+  "extends": "@lime/tsconfig/nextjs.json",
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] }
   },

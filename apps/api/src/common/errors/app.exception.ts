@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import type { ErrorCode } from '@dua/constants';
+import type { ErrorCode } from '@lime/constants';
 
 export class AppException extends HttpException {
   constructor(

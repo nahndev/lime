@@ -12,7 +12,7 @@ export function AppSidebar() {
     <aside className="flex w-60 shrink-0 flex-col gap-6 border-r border-neutral-200 bg-neutral-50 p-4">
       <Link href="/" className="px-3">
         <Typography variant="h2" as="span">
-          Dua
+          Lime
         </Typography>
       </Link>
       <nav className="flex flex-col gap-1">

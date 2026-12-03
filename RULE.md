@@ -23,10 +23,10 @@
 
 ## Packages
 
-- Name: `@dua/<name>`
+- Name: `@lime/<name>`
 - `apps` → `packages` (one-way). `packages` **must not** import `apps`.
 - `constants`, `protocol` **must not** depend on any framework.
-- `@dua/protocol` holds only the shared meaning between apps: a format, key or Json column rule that every app must apply the same way (see `packages/protocol/README.md`). It is not a utils package:
+- `@lime/protocol` holds only the shared meaning between apps: a format, key or Json column rule that every app must apply the same way (see `packages/protocol/README.md`). It is not a utils package:
   - MUST NOT add generic helpers, display formatting (dates, bytes, labels), records, request/response types or a rule only one app needs to know (count the apps that share the meaning, not the ones importing the code: a Json column written by web and validated by api is shared).
   - MUST NOT import apps, Prisma, NestJS, React or any runtime-specific API; only plain values in, plain values out.
   - MUST keep every rule implementable in another language: update the **Spec** in `packages/protocol/README.md` with each change.
@@ -46,7 +46,7 @@
   - a value whose meaning it cannot show by itself (e.g. `MAX_PAGE_SIZE = 100`)
   - a configuration value
   - a fixed set of values, such as statuses, roles, ...
-- MUST put shared constants in `@dua/constants`
+- MUST put shared constants in `@lime/constants`
 - MUST put module-specific constants in `<module>.constants.ts`
 
 - MUST NOT use a constant for a normal descriptive string (label, description, ...), even when it is repeated
@@ -63,7 +63,7 @@
 
 ## Error rules
 
-- MUST use error codes from `@dua/constants` for returned errors
+- MUST use error codes from `@lime/constants` for returned errors
 - MUST use custom error instead general error
 
 - MUST NOT hard-code error messages for backend
@@ -96,6 +96,6 @@
 - MUST NOT import internal files of another web module (NestJS modules are exempt)
 - MUST NOT call the API directly in Next.js components; go through `services/` (using the axios instance in `shared/lib`)
 - SHOULD default to Server Components in Next.js; use `'use client'` only when needed
-- MUST share React state through `createStoreContext` (`@dua/store-context`), not `createContext`; read it with selectors (shadcn/ui components are exempt)
+- MUST share React state through `createStoreContext` (`@lime/store-context`), not `createContext`; read it with selectors (shadcn/ui components are exempt)
 
 ## Coding rules - backend

@@ -1,4 +1,4 @@
-# Dua
+# Lime
 
 A collection of everyday tools for office employees, gathered in one web app so daily work (tasks, notes, routines...) lives in one place instead of many separate apps.
 
@@ -27,9 +27,9 @@ Monorepo Next.js + NestJS (pnpm workspaces + Turborepo), TypeScript.
 │   └── api/                 # NestJS, http://localhost:3001/rest
 │       └── src/modules/     # <module>/<module>.{module,controller,service,repository}.ts
 ├── packages/
-│   ├── constants/           # @dua/constants: shared constants, error codes
-│   ├── eslint-config/       # @dua/eslint-config
-│   └── tsconfig/            # @dua/tsconfig: base, library, nestjs, nextjs, react-library
+│   ├── constants/           # @lime/constants: shared constants, error codes
+│   ├── eslint-config/       # @lime/eslint-config
+│   └── tsconfig/            # @lime/tsconfig: base, library, nestjs, nextjs, react-library
 ├── changelogs/              # tickets: <version>/<name>.md
 └── docs/
 ```
@@ -46,11 +46,11 @@ PostgreSQL + Prisma 7 (`apps/api`, driver adapter `@prisma/adapter-pg`).
 ```bash
 pnpm db:apply --name <n>                      # after editing schema.prisma: generate + migrate
 
-docker compose up -d                          # Postgres on localhost:5432 (dua/dua)
-pnpm --filter @dua/api db:migrate --name <n>  # create + apply a migration (dev)
-pnpm --filter @dua/api db:deploy              # apply migrations (prod)
-pnpm --filter @dua/api db:generate            # regenerate client
-pnpm --filter @dua/api db:studio
+docker compose up -d                          # Postgres on localhost:5432 (lime/lime)
+pnpm --filter @lime/api db:migrate --name <n>  # create + apply a migration (dev)
+pnpm --filter @lime/api db:deploy              # apply migrations (prod)
+pnpm --filter @lime/api db:generate            # regenerate client
+pnpm --filter @lime/api db:studio
 ```
 
 ## Running the project
@@ -72,5 +72,5 @@ pnpm test
 
 ## Shared packages
 
-- `@dua/constants`: constants, error codes (`ErrorCode`)
-- `@dua/eslint-config`, `@dua/tsconfig`: lint / tsconfig presets
+- `@lime/constants`: constants, error codes (`ErrorCode`)
+- `@lime/eslint-config`, `@lime/tsconfig`: lint / tsconfig presets

@@ -1,11 +1,11 @@
 ---
 name: package
-description: Add a new shared package (@dua/<name>) to packages/. Use when asked to create/add a new package.
+description: Add a new shared package (@lime/<name>) to packages/. Use when asked to create/add a new package.
 ---
 
 # Add a new package
 
-Argument: `<name>` — package name in `kebab-case`; the package is published in the workspace as `@dua/<name>` (see `RULE.md`).
+Argument: `<name>` — package name in `kebab-case`; the package is published in the workspace as `@lime/<name>` (see `RULE.md`).
 
 ## Before creating
 
@@ -31,7 +31,7 @@ Argument: `<name>` — package name in `kebab-case`; the package is published in
 
    ```json
    {
-     "name": "@dua/<name>",
+     "name": "@lime/<name>",
      "version": "0.0.0",
      "private": true,
      "main": "./dist/index.js",
@@ -53,8 +53,8 @@ Argument: `<name>` — package name in `kebab-case`; the package is published in
        "test": "vitest run"
      },
      "devDependencies": {
-       "@dua/eslint-config": "workspace:*",
-       "@dua/tsconfig": "workspace:*",
+       "@lime/eslint-config": "workspace:*",
+       "@lime/tsconfig": "workspace:*",
        "eslint": "^10.12.0",
        "tsup": "^8.5.1",
        "typescript": "~6.0.3",
@@ -70,7 +70,7 @@ Argument: `<name>` — package name in `kebab-case`; the package is published in
 
    ```json
    {
-     "extends": "@dua/tsconfig/library.json",
+     "extends": "@lime/tsconfig/library.json",
      "include": ["src"]
    }
    ```
@@ -78,18 +78,18 @@ Argument: `<name>` — package name in `kebab-case`; the package is published in
 5. `eslint.config.mjs`:
 
    ```js
-   import base from "@dua/eslint-config";
+   import base from "@lime/eslint-config";
 
    export default base;
    ```
 
 6. `src/index.ts` — the only entry point; re-export everything public from it (`export * from './<file>';`). File names follow `RULE.md` (`<name>.constants.ts`, `<name>.types.ts`, `kebab-case.ts`, tests `<name>.spec.ts`).
-7. Add the package to each consumer: `"@dua/<name>": "workspace:*"` in the consumer's `package.json` (`dependencies`), then run `pnpm install` at the repo root.
+7. Add the package to each consumer: `"@lime/<name>": "workspace:*"` in the consumer's `package.json` (`dependencies`), then run `pnpm install` at the repo root.
 8. Verify: `pnpm build && pnpm typecheck && pnpm lint && pnpm test`.
-9. Update the **Shared Packages** list in `README.md` (`@dua/<name>`: purpose).
+9. Update the **Shared Packages** list in `README.md` (`@lime/<name>`: purpose).
 
 ## Notes
 
 - Do not edit `pnpm-workspace.yaml` or `turbo.json`: `packages/*` is already a workspace glob and Turborepo tasks (`^build`) pick the new package up automatically.
 - `dist/` is built by tsup and gitignored; never commit it.
-- Consumers import only from `@dua/<name>` (never `@dua/<name>/src/...`).
+- Consumers import only from `@lime/<name>` (never `@lime/<name>/src/...`).

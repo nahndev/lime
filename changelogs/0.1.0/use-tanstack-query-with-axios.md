@@ -11,7 +11,7 @@
   - No caching, deduplication, retry or refetch on focus: `TodoPage` and `HistoryPage` each keep their own copy, so a change on one page is not reflected in the other until it remounts; going back to a week in History refetches it and shows `Loading…` again.
   - A slow response for an older range can overwrite a newer one when switching weeks quickly (no request cancellation or race handling).
 - `taskService` (`modules/todo/services/task.service.ts`) wraps the axios calls and is the only place the API is called, as `RULE.md` requires (no API calls in components).
-- `RULE.md` requires shared React state to go through `createStoreContext` (`@dua/store-context`), which does not exist in the repo; server state today lives only in the `useTasks` hook.
+- `RULE.md` requires shared React state to go through `createStoreContext` (`@lime/store-context`), which does not exist in the repo; server state today lives only in the `useTasks` hook.
 
 ## Acceptance Criteria
 

@@ -6,7 +6,7 @@
 - `README.md` lists Todo as `Planned`: a task manager inspired by Todoist (projects, tasks, due dates, priorities); the exact feature set is not defined yet.
 - Backend: `apps/api/src/modules` contains only `health`; there is no `todo` module, and `schema.prisma` has no models (only the generator and datasource).
 - Web has no `services/`, axios instance (`shared/lib`) or form/validation setup (zod) yet; there is no auth, so there is no notion of a task owner.
-- Shared state must go through `createStoreContext` (`@dua/store-context`), which does not exist in the repo yet.
+- Shared state must go through `createStoreContext` (`@lime/store-context`), which does not exist in the repo yet.
 
 ## Acceptance Criteria
 

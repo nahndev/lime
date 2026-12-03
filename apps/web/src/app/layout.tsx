@@ -4,7 +4,7 @@ import { QueryProvider } from '@/shared/components/query-provider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Dua',
+  title: 'Lime',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

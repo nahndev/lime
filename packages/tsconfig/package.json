@@ -1,5 +1,5 @@
 {
-  "name": "@dua/tsconfig",
+  "name": "@lime/tsconfig",
   "version": "0.1.0",
   "private": true,
   "files": [

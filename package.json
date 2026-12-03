@@ -1,5 +1,5 @@
 {
-  "name": "dua",
+  "name": "lime",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.13.1",
@@ -13,7 +13,7 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "db:apply": "pnpm --filter @dua/api db:generate && pnpm --filter @dua/api db:migrate"
+    "db:apply": "pnpm --filter @lime/api db:generate && pnpm --filter @lime/api db:migrate"
   },
   "devDependencies": {
     "turbo": "^2.11.9",

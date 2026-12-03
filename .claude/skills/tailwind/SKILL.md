@@ -1,6 +1,6 @@
 ---
 name: tailwind
-description: Set up Tailwind 4 (package @dua/tailwind-config) and wire it into the web app / @dua/ui. Use when asked to install/configure Tailwind or add theme tokens.
+description: Set up Tailwind 4 (package @lime/tailwind-config) and wire it into the web app / @lime/ui. Use when asked to install/configure Tailwind or add theme tokens.
 ---
 
 # Set up Tailwind 4
@@ -14,7 +14,7 @@ Tailwind 4 is CSS-first: there is no `tailwind.config.js`.
 
      ```json
      {
-       "name": "@dua/tailwind-config",
+       "name": "@lime/tailwind-config",
        "private": true,
        "exports": { ".": "./base.css", "./theme.css": "./theme/index.css" }
      }
@@ -37,7 +37,7 @@ Tailwind 4 is CSS-first: there is no `tailwind.config.js`.
      @import "./theme.css";
      ```
 
-2. Install in `apps/web`: `pnpm add -D tailwindcss @tailwindcss/postcss postcss` and `pnpm add @dua/tailwind-config@workspace:*`.
+2. Install in `apps/web`: `pnpm add -D tailwindcss @tailwindcss/postcss postcss` and `pnpm add @lime/tailwind-config@workspace:*`.
 3. `apps/web/postcss.config.mjs`:
 
    ```js
@@ -47,14 +47,14 @@ Tailwind 4 is CSS-first: there is no `tailwind.config.js`.
 4. `apps/web/src/app/globals.css` (imported in `layout.tsx`):
 
    ```css
-   @import "@dua/tailwind-config";
+   @import "@lime/tailwind-config";
    @source '../../../../packages/ui/src';
    ```
 
-5. `@dua/ui`: add `clsx`, `tailwind-merge`, and export `cn()`. Do not import `tailwindcss` in this package.
+5. `@lime/ui`: add `clsx`, `tailwind-merge`, and export `cn()`. Do not import `tailwindcss` in this package.
 
 ## Notes
 
-- Tokens are declared only in `@dua/tailwind-config`; never hard-code them in components. A theme is data: one file in `theme/themes/<name>.css` holds every color for light and dark (fixed colors, neutral ladder, 4 role tones x 14 states); semantic tones (success, warning, danger, info) are fixed in `theme/semantic.css`; CSS derives nothing. Components combine a shape (`variant-solid`, `variant-soft`, `variant-outlined`, `variant-ghost`) with an intent class (`primary`, `danger`...) (see README §4); `pnpm lint` validates themes.
+- Tokens are declared only in `@lime/tailwind-config`; never hard-code them in components. A theme is data: one file in `theme/themes/<name>.css` holds every color for light and dark (fixed colors, neutral ladder, 4 role tones x 14 states); semantic tones (success, warning, danger, info) are fixed in `theme/semantic.css`; CSS derives nothing. Components combine a shape (`variant-solid`, `variant-soft`, `variant-outlined`, `variant-ghost`) with an intent class (`primary`, `danger`...) (see README §4); `pnpm lint` validates themes.
 - Dark mode: `.dark` class on `<html>`; each theme defines its own dark block.
-- Only `apps/web` and `@dua/ui` use `@dua/tailwind-config`; `api` must not import it.
+- Only `apps/web` and `@lime/ui` use `@lime/tailwind-config`; `api` must not import it.

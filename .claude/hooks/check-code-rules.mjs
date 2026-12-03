@@ -20,7 +20,7 @@ const COMMIT_TYPES = [
 ];
 const FRAMEWORK_FREE_PACKAGES = ['constants', 'types', 'utils'];
 const FRAMEWORK_IMPORT = /^(react|react-dom|next|@nestjs|@prisma|express)(\/|$)/;
-const WEB_ONLY_IMPORT = /^@dua\/(ui|tailwind-config)(\/|$)/;
+const WEB_ONLY_IMPORT = /^@lime\/(ui|tailwind-config)(\/|$)/;
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const git = (args, cwd) =>
@@ -87,11 +87,11 @@ function checkContent(file, source, out) {
 
   if (root === 'packages') {
     for (const spec of specs) {
-      if (/^@dua\/(api|web)(\/|$)/.test(spec) || /(^|\/)apps\//.test(spec)) {
+      if (/^@lime\/(api|web)(\/|$)/.test(spec) || /(^|\/)apps\//.test(spec)) {
         out.push(`${file}: packages must not import apps ("${spec}")`);
       }
       if (FRAMEWORK_FREE_PACKAGES.includes(workspace) && (FRAMEWORK_IMPORT.test(spec) || WEB_ONLY_IMPORT.test(spec))) {
-        out.push(`${file}: @dua/${workspace} must not depend on a framework ("${spec}")`);
+        out.push(`${file}: @lime/${workspace} must not depend on a framework ("${spec}")`);
       }
     }
   }
@@ -103,7 +103,7 @@ function checkContent(file, source, out) {
       if (WEB_ONLY_IMPORT.test(spec)) out.push(`${file}: "${spec}" is for web only`);
     }
     if (!isTest && /new\s+\w*Exception\(\s*['"`]/.test(code)) {
-      out.push(`${file}: do not hard-code error messages; use error codes from @dua/constants`);
+      out.push(`${file}: do not hard-code error messages; use error codes from @lime/constants`);
     }
     if (/\.controller\.ts$/.test(file)) {
       if (specs.some((s) => /\.repository$/.test(s)) || /\b(PrismaService|PrismaClient)\b/.test(code)) {

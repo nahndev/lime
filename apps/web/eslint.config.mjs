@@ -1,3 +1,3 @@
-import base from '@dua/eslint-config';
+import base from '@lime/eslint-config';
 
 export default base;

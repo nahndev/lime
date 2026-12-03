@@ -2,10 +2,10 @@
 
 ## Currently
 
-- The web app is styled with raw Tailwind 4 utility classes only: `apps/web/src/app/globals.css` is just `@import 'tailwindcss';`, with no theme tokens, dark mode or `@dua/tailwind-config` / `@dua/ui` package (`packages/` holds only `constants`, `eslint-config`, `tsconfig`).
+- The web app is styled with raw Tailwind 4 utility classes only: `apps/web/src/app/globals.css` is just `@import 'tailwindcss';`, with no theme tokens, dark mode or `@lime/tailwind-config` / `@lime/ui` package (`packages/` holds only `constants`, `eslint-config`, `tsconfig`).
 - `RULE.md` requires `shadcn/ui` (added with `pnpm dlx shadcn@latest add`), but shadcn is not set up (`apps/web/components.json` does not exist) and no shadcn component is used.
 - Colors are hard-coded neutral grays (`neutral-50/200/300/900`) with a few accents (`red-600` for overdue, `amber-100` for time tokens), repeated in each component.
-- Shared layout (`apps/web/src/shared/components`): `AppSidebar` (fixed `w-60`, logo `Dua`, `Overview` + `Tools` > `Todo`), `SidebarLink`, `PageHeader`, `Typography`. The `(main)` layout is `sidebar | main (p-8)`; the sidebar is always shown, with no mobile/collapsed state.
+- Shared layout (`apps/web/src/shared/components`): `AppSidebar` (fixed `w-60`, logo `Lime`, `Overview` + `Tools` > `Todo`), `SidebarLink`, `PageHeader`, `Typography`. The `(main)` layout is `sidebar | main (p-8)`; the sidebar is always shown, with no mobile/collapsed state.
 - Overview page (`/`): a header and a single bordered link card to Todo.
 - Todo page (`/todo`):
   - Quick add: Lexical title editor + a plain `Add task` button, with a muted "Deadline · Title" preview line below.

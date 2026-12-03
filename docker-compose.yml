@@ -3,13 +3,13 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: dua
-      POSTGRES_PASSWORD: dua
-      POSTGRES_DB: dua
+      POSTGRES_USER: lime
+      POSTGRES_PASSWORD: lime
+      POSTGRES_DB: lime
     ports:
       - '5432:5432'
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U dua -d dua']
+      test: ['CMD-SHELL', 'pg_isready -U lime -d lime']
       interval: 2s
       timeout: 5s
       retries: 15

@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { ErrorCode } from '@dua/constants';
+import { ErrorCode } from '@lime/constants';
 import { AppException } from '../../common/errors/app.exception';
 
 export class TaskNotFoundException extends AppException {

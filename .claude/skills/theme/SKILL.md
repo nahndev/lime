@@ -1,6 +1,6 @@
 ---
 name: theme
-description: Generate a new theme (light + dark) for @dua/tailwind-config from a pasted palette of 3-5 colors. Use when asked to create/add a theme from colors.
+description: Generate a new theme (light + dark) for @lime/tailwind-config from a pasted palette of 3-5 colors. Use when asked to create/add a theme from colors.
 ---
 
 # Generate a theme from a palette
@@ -12,10 +12,10 @@ Input: a list of 3-5 hex colors from a palette, and a theme name (ask if missing
 1. Run from the repo root (optional `primary=#hex` / `accent=` / `neutral=` override the picks):
 
    ```bash
-   pnpm --filter @dua/tailwind-config theme <name> <hex> <hex> <hex> [<hex>] [<hex>]
+   pnpm --filter @lime/tailwind-config theme <name> <hex> <hex> <hex> [<hex>] [<hex>]
    ```
 
-2. It writes `theme/themes/<name>.css`, imports it in `theme/themes/index.css`, adds the name to `Theme` in `@dua/constants`, then runs the theme lint.
+2. It writes `theme/themes/<name>.css`, imports it in `theme/themes/index.css`, adds the name to `Theme` in `@lime/constants`, then runs the theme lint.
 3. Show the user the role picks it printed; if one looks wrong, rerun with an override.
 
 ## What it does
