@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { SidebarLink } from './sidebar-link';
 import { Typography } from './typography';
 
-const tools = [
-  { href: '/todo', label: 'Todo' },
+const todoLinks = [
+  { href: '/todo', label: 'Daily' },
   { href: '/history', label: 'History' },
 ];
 
@@ -17,10 +17,10 @@ export function AppSidebar() {
       </Link>
       <nav className="flex flex-col gap-1">
         <Typography variant="label" className="mb-1 px-3 normal-case">
-          Tools
+          Todo
         </Typography>
-        {tools.map((tool) => (
-          <SidebarLink key={tool.href} href={tool.href} label={tool.label} />
+        {todoLinks.map((link) => (
+          <SidebarLink key={link.href} href={link.href} label={link.label} />
         ))}
       </nav>
     </aside>

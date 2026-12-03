@@ -17,7 +17,7 @@ export function TodoPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader title="Todo" description="Type a task with its time, e.g. “Send report tomorrow 9:30”." />
+      <PageHeader title="Daily" description="Type a task with its time, e.g. “Send report tomorrow 9:30”." />
       <TaskQuickAdd onCreate={createTask} />
       <TaskBoard
         tasks={tasks}
