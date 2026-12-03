@@ -1,11 +1,31 @@
+'use client';
+
 import { PageHeader } from '@/shared/components/page-header';
 import { Typography } from '@/shared/components/typography';
+import { useTasks } from '../hooks/use-tasks';
+import { TaskList } from './task-list';
+import { TaskQuickAdd } from './task-quick-add';
 
 export function TodoPage() {
+  const { tasks, isLoading, hasError, createTask, setCompleted, removeTask } = useTasks();
+  const activeTasks = tasks.filter((task) => !task.completedAt);
+  const completedTasks = tasks.filter((task) => task.completedAt);
+
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Todo" description="Manage your daily tasks." />
-      <Typography variant="muted">Coming soon.</Typography>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader title="Todo" description="Type a task with its time, e.g. “Send report tomorrow 9:30”." />
+      <TaskQuickAdd onCreate={createTask} />
+      {hasError && <Typography className="text-red-600">Could not reach the server. Please try again.</Typography>}
+      {isLoading ? (
+        <Typography variant="muted">Loading…</Typography>
+      ) : tasks.length === 0 ? (
+        <Typography variant="muted">No tasks yet.</Typography>
+      ) : (
+        <>
+          <TaskList title="To do" tasks={activeTasks} onToggle={setCompleted} onRemove={removeTask} />
+          <TaskList title="Completed" tasks={completedTasks} onToggle={setCompleted} onRemove={removeTask} />
+        </>
+      )}
     </div>
   );
 }
