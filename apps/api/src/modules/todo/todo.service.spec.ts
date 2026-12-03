@@ -8,7 +8,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
   return {
     id: 'task-1',
     title: 'Write report',
-    deadline: new Date('2026-12-03T09:00:00.000Z'),
+    startAt: new Date('2026-12-03T09:00:00.000Z'),
     completedAt: null,
     createdAt: new Date('2026-12-01T00:00:00.000Z'),
     updatedAt: new Date('2026-12-01T00:00:00.000Z'),

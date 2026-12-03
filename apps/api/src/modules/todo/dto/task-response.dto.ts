@@ -8,7 +8,7 @@ export class TaskResponseDto {
   title!: string;
 
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
-  deadline!: string | null;
+  startAt!: string | null;
 
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   completedAt!: string | null;

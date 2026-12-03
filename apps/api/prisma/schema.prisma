@@ -11,12 +11,12 @@ datasource db {
 model Task {
   id              String    @id @default(uuid()) @db.Uuid
   title           String
-  deadline        DateTime? @db.Timestamptz(3)
+  startAt         DateTime? @map("start_at") @db.Timestamptz(3)
   completedAt     DateTime? @map("completed_at") @db.Timestamptz(3)
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  @@index([deadline])
+  @@index([startAt])
   @@index([createdAt])
   @@index([completedAt])
   @@map("tasks")

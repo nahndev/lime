@@ -22,7 +22,7 @@ export class TodoService {
   create(dto: CreateTaskDto) {
     return this.todoRepository.create({
       title: dto.title.trim(),
-      deadline: dto.deadline ? new Date(dto.deadline) : null,
+      startAt: dto.startAt ? new Date(dto.startAt) : null,
     });
   }
 

@@ -16,7 +16,7 @@ export class TodoRepository {
     const where: Prisma.TaskWhereInput = range
       ? {
           OR: [
-            { deadline: range },
+            { startAt: range },
             { createdAt: range },
             { completedAt: range },
             { completedAt: null },
@@ -26,7 +26,7 @@ export class TodoRepository {
 
     return this.prisma.task.findMany({
       where,
-      orderBy: [{ deadline: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
+      orderBy: [{ startAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
     });
   }
 

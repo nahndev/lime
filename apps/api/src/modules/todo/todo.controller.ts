@@ -34,7 +34,7 @@ export class TodoController {
   @Get()
   @ApiOperation({
     summary: 'List tasks',
-    description: 'Without `from`/`to`, returns every task. Sorted by deadline (no deadline last), then creation time.',
+    description: 'Without `from`/`to`, returns every task. Sorted by start time (no start time last), then creation time.',
   })
   @ApiOkResponse({ type: [TaskResponseDto] })
   @ApiBadRequestResponse({ description: 'Invalid query or `from` not before `to`' })
