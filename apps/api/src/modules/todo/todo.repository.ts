@@ -2,12 +2,30 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 
+export type TaskListFilter = {
+  from?: Date;
+  to?: Date;
+};
+
 @Injectable()
 export class TodoRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll() {
+  findAll({ from, to }: TaskListFilter) {
+    const range = from || to ? { gte: from, lt: to } : null;
+    const where: Prisma.TaskWhereInput = range
+      ? {
+          OR: [
+            { deadline: range },
+            { createdAt: range },
+            { completedAt: range },
+            { completedAt: null },
+          ],
+        }
+      : {};
+
     return this.prisma.task.findMany({
+      where,
       orderBy: [{ deadline: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
     });
   }

@@ -17,5 +17,7 @@ model Task {
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([deadline])
+  @@index([createdAt])
+  @@index([completedAt])
   @@map("tasks")
 }

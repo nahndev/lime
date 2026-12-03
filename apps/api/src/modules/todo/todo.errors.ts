@@ -7,3 +7,9 @@ export class TaskNotFoundException extends AppException {
     super(ErrorCode.NOT_FOUND, HttpStatus.NOT_FOUND);
   }
 }
+
+export class InvalidDateRangeException extends AppException {
+  constructor() {
+    super(ErrorCode.VALIDATION_FAILED, HttpStatus.BAD_REQUEST);
+  }
+}

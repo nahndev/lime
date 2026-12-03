@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Task } from '../../generated/prisma/client';
-import { TaskNotFoundException } from './todo.errors';
+import { InvalidDateRangeException, TaskNotFoundException } from './todo.errors';
 import type { TodoRepository } from './todo.repository';
 import { TodoService } from './todo.service';
 
@@ -35,5 +35,34 @@ describe('TodoService.update', () => {
   it('throws when the task does not exist', async () => {
     const { service } = setup(null);
     await expect(service.update('missing', { isCompleted: true })).rejects.toBeInstanceOf(TaskNotFoundException);
+  });
+});
+
+describe('TodoService.findAll', () => {
+  function setupList() {
+    const repository = { findAll: vi.fn().mockResolvedValue([]) };
+    return { repository, service: new TodoService(repository as unknown as TodoRepository) };
+  }
+
+  it('passes the range to the repository', async () => {
+    const { repository, service } = setupList();
+    await service.findAll({ from: '2026-12-03T00:00:00.000Z', to: '2026-12-10T00:00:00.000Z' });
+    expect(repository.findAll).toHaveBeenCalledWith({
+      from: new Date('2026-12-03T00:00:00.000Z'),
+      to: new Date('2026-12-10T00:00:00.000Z'),
+    });
+  });
+
+  it('lists every task without a range', async () => {
+    const { repository, service } = setupList();
+    await service.findAll({});
+    expect(repository.findAll).toHaveBeenCalledWith({ from: undefined, to: undefined });
+  });
+
+  it('throws when from is not before to', async () => {
+    const { service } = setupList();
+    await expect(
+      service.findAll({ from: '2026-12-10T00:00:00.000Z', to: '2026-12-03T00:00:00.000Z' }),
+    ).rejects.toBeInstanceOf(InvalidDateRangeException);
   });
 });

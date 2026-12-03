@@ -1,16 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import type { Task } from '../../generated/prisma/client';
 import type { CreateTaskDto } from './dto/create-task.dto';
+import type { ListTasksQueryDto } from './dto/list-tasks-query.dto';
 import type { UpdateTaskDto } from './dto/update-task.dto';
-import { TaskNotFoundException } from './todo.errors';
+import { InvalidDateRangeException, TaskNotFoundException } from './todo.errors';
 import { TodoRepository } from './todo.repository';
 
 @Injectable()
 export class TodoService {
   constructor(private readonly todoRepository: TodoRepository) {}
 
-  findAll() {
-    return this.todoRepository.findAll();
+  async findAll(query: ListTasksQueryDto) {
+    const from = query.from ? new Date(query.from) : undefined;
+    const to = query.to ? new Date(query.to) : undefined;
+    if (from && to && from >= to) {
+      throw new InvalidDateRangeException();
+    }
+    return this.todoRepository.findAll({ from, to });
   }
 
   create(dto: CreateTaskDto) {
