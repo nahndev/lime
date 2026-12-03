@@ -14,10 +14,14 @@
     "@dua/constants": "workspace:*",
     "@lexical/react": "^0.54.0",
     "axios": "^1.22.0",
+    "clsx": "^2.1.1",
     "lexical": "^0.54.0",
+    "lucide-react": "^1.86.0",
     "next": "^16.4.3",
+    "radix-ui": "^1.8.1",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@dua/eslint-config": "workspace:*",
