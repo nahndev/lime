@@ -18,8 +18,8 @@ export function useTasks({ from, to }: TaskListQuery) {
   const invalidateTasks = () => queryClient.invalidateQueries({ queryKey: [TASKS_KEY] });
 
   const createMutation = useMutation({
-    mutationFn: ({ title, deadline }: ParsedTaskTitle) =>
-      taskService.create({ title, deadline: deadline?.toISOString() }),
+    mutationFn: ({ title, startAt }: ParsedTaskTitle) =>
+      taskService.create({ title, startAt: startAt?.toISOString() }),
     onSettled: invalidateTasks,
   });
   const completeMutation = useMutation({

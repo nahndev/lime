@@ -9,7 +9,7 @@ describe('parseTaskTitle', () => {
   it('keeps a title without time info', () => {
     expect(parseTaskTitle('Write report', now)).toEqual({
       title: 'Write report',
-      deadline: null,
+      startAt: null,
     });
   });
 
@@ -17,50 +17,50 @@ describe('parseTaskTitle', () => {
     ['Send invoice 22/11', 'Send invoice', local(11, 22, 8, 15)],
     ['Send invoice 22-11-2027', 'Send invoice', local(11, 22, 8, 15, 2027)],
     ['Pay rent on 5/1/27', 'Pay rent', local(1, 5, 8, 15, 2027)],
-  ])('detects a date in %s and uses the current time', (input, title, deadline) => {
-    expect(parseTaskTitle(input, now)).toEqual({ title, deadline });
+  ])('detects a date in %s and uses the current time', (input, title, startAt) => {
+    expect(parseTaskTitle(input, now)).toEqual({ title, startAt });
   });
 
   it.each([
     ['Standup 12:20', 'Standup', local(12, 3, 12, 20)],
     ['Call client at 3pm', 'Call client', local(12, 3, 15)],
     ['Review at 9:05am', 'Review', local(12, 3, 9, 5)],
-  ])('detects a time in %s', (input, title, deadline) => {
-    expect(parseTaskTitle(input, now)).toEqual({ title, deadline });
+  ])('detects a time in %s', (input, title, startAt) => {
+    expect(parseTaskTitle(input, now)).toEqual({ title, startAt });
   });
 
   it.each([
     ['Buy milk tomorrow', 'Buy milk', local(12, 4, 8, 15)],
     ['Check mail today', 'Check mail', local(12, 3, 8, 15)],
     ['Sync team yesterday', 'Sync team', local(12, 2, 8, 15)],
-  ])('detects a relative word in %s and uses the current time', (input, title, deadline) => {
-    expect(parseTaskTitle(input, now)).toEqual({ title, deadline });
+  ])('detects a relative word in %s and uses the current time', (input, title, startAt) => {
+    expect(parseTaskTitle(input, now)).toEqual({ title, startAt });
   });
 
   it('uses the current time for "now"', () => {
-    expect(parseTaskTitle('Fix bug now', now)).toEqual({ title: 'Fix bug', deadline: now });
+    expect(parseTaskTitle('Fix bug now', now)).toEqual({ title: 'Fix bug', startAt: now });
   });
 
   it('combines a date or word with a time', () => {
-    expect(parseTaskTitle('Demo 22/12 14:00', now)).toMatchObject({ title: 'Demo', deadline: local(12, 22, 14) });
+    expect(parseTaskTitle('Demo 22/12 14:00', now)).toMatchObject({ title: 'Demo', startAt: local(12, 22, 14) });
     expect(parseTaskTitle('Tomorrow review PR 10:00', now)).toMatchObject({
       title: 'review PR',
-      deadline: local(12, 4, 10),
+      startAt: local(12, 4, 10),
     });
   });
 
   it('ignores invalid dates and times', () => {
-    expect(parseTaskTitle('Ticket 31/02', now).deadline).toBeNull();
-    expect(parseTaskTitle('Ticket 25:00', now).deadline).toBeNull();
+    expect(parseTaskTitle('Ticket 31/02', now).startAt).toBeNull();
+    expect(parseTaskTitle('Ticket 25:00', now).startAt).toBeNull();
   });
 
   it('does not match time words inside other words', () => {
-    expect(parseTaskTitle('Read the nowhere man', now).deadline).toBeNull();
-    expect(parseTaskTitle('Snow report', now).deadline).toBeNull();
+    expect(parseTaskTitle('Read the nowhere man', now).startAt).toBeNull();
+    expect(parseTaskTitle('Snow report', now).startAt).toBeNull();
   });
 
   it('keeps the original title when only time info is given', () => {
-    expect(parseTaskTitle('Tomorrow', now)).toMatchObject({ title: 'Tomorrow', deadline: null });
+    expect(parseTaskTitle('Tomorrow', now)).toMatchObject({ title: 'Tomorrow', startAt: null });
   });
 });
 
@@ -78,6 +78,6 @@ describe('findTimeTokens', () => {
   });
 
   it('keeps an invalid date in the title', () => {
-    expect(parseTaskTitle('Ticket 31/02 tomorrow', now)).toEqual({ title: 'Ticket 31/02', deadline: local(12, 4, 8, 15) });
+    expect(parseTaskTitle('Ticket 31/02 tomorrow', now)).toEqual({ title: 'Ticket 31/02', startAt: local(12, 4, 8, 15) });
   });
 });

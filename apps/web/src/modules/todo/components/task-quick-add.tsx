@@ -2,7 +2,7 @@
 
 import { type FormEvent, useCallback, useRef, useState } from 'react';
 import { Typography } from '@/shared/components/typography';
-import { formatDeadline } from '../lib/format-deadline';
+import { formatStartAt } from '../lib/format-start-at';
 import { type ParsedTaskTitle, parseTaskTitle } from '../lib/parse-task-title';
 import { TaskTitleEditor } from './task-title-editor/task-title-editor';
 
@@ -57,9 +57,9 @@ export function TaskQuickAdd({ onCreate }: TaskQuickAddProps) {
           </Typography>
         </button>
       </div>
-      {parsed.deadline && (
+      {parsed.startAt && (
         <Typography variant="muted">
-          Deadline: {formatDeadline(parsed.deadline)} · Title: {parsed.title}
+          Start: {formatStartAt(parsed.startAt)} · Title: {parsed.title}
         </Typography>
       )}
     </form>

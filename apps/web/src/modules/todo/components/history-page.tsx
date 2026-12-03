@@ -6,9 +6,9 @@ import { PageHeader } from '@/shared/components/page-header';
 import { Typography } from '@/shared/components/typography';
 import { useTasks } from '../hooks/use-tasks';
 import { addWeeks, formatWeek, startOfWeek } from '../lib/date-range';
+import { NO_HIGHLIGHTS } from '../lib/find-task-highlights';
 import { TaskBoard } from './task-board';
 
-const NO_NEXT_TASKS = new Set<string>();
 
 export function HistoryPage() {
   const [currentWeek] = useState(() => startOfWeek(new Date()));
@@ -21,7 +21,7 @@ export function HistoryPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader title="History" description="Tasks due, created or completed in a week." />
+      <PageHeader title="History" description="Tasks starting, created or completed in a week." />
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -59,7 +59,7 @@ export function HistoryPage() {
         isLoading={isLoading}
         hasError={hasError}
         emptyText="No tasks this week."
-        nextTaskIds={NO_NEXT_TASKS}
+        highlights={NO_HIGHLIGHTS}
         onToggle={setCompleted}
         onRemove={removeTask}
       />

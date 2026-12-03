@@ -4,29 +4,29 @@ import { LoaderCircle } from 'lucide-react';
 import { Checkbox } from '@/shared/components/ui/checkbox';
 import { Typography } from '@/shared/components/typography';
 import { cn } from '@/shared/lib/cn';
-import { formatDeadline, isOverdue } from '../lib/format-deadline';
+import { formatStartAt } from '../lib/format-start-at';
 import type { Task } from '../todo.types';
 
 type TaskItemProps = {
   task: Task;
-  isNext: boolean;
+  isCurrent: boolean;
+  isDelayed: boolean;
   onToggle: (id: string, isCompleted: boolean) => void;
   onRemove: (id: string) => void;
 };
 
-export function TaskItem({ task, isNext, onToggle, onRemove }: TaskItemProps) {
+export function TaskItem({ task, isCurrent, isDelayed, onToggle, onRemove }: TaskItemProps) {
   const isCompleted = Boolean(task.completedAt);
-  const deadline = task.deadline ? new Date(task.deadline) : null;
-  const isLate = deadline && !isCompleted && isOverdue(deadline);
+  const startAt = task.startAt ? new Date(task.startAt) : null;
 
   return (
     <li
       className={cn(
         'group grid grid-cols-[1.25rem_9rem_1fr_auto] items-center gap-3 border-b border-neutral-100 px-2 py-2.5',
-        isNext && 'rounded-md border-transparent bg-primary-soft',
+        isCurrent && 'rounded-md border-transparent bg-primary-soft',
       )}
     >
-      {isNext ? (
+      {isCurrent ? (
         <button
           type="button"
           onClick={() => onToggle(task.id, true)}
@@ -46,15 +46,24 @@ export function TaskItem({ task, isNext, onToggle, onRemove }: TaskItemProps) {
         as="span"
         className={cn(
           'tabular-nums',
-          isLate ? 'text-red-600' : isNext ? 'font-medium text-primary-soft-foreground' : 'text-neutral-500',
+          isCurrent
+            ? 'font-medium text-primary-soft-foreground'
+            : isDelayed
+              ? 'font-medium text-destructive'
+              : 'text-neutral-500',
           isCompleted && 'line-through',
         )}
       >
-        {deadline ? formatDeadline(deadline) : '—'}
+        {startAt ? formatStartAt(startAt) : '—'}
       </Typography>
       <Typography
         as="span"
-        className={cn('truncate', isNext && 'font-medium', isCompleted && 'text-neutral-400 line-through')}
+        className={cn(
+          'truncate',
+          (isCurrent || isDelayed) && 'font-medium',
+          isDelayed && 'text-destructive',
+          isCompleted && 'text-neutral-400 line-through',
+        )}
       >
         {task.title}
       </Typography>

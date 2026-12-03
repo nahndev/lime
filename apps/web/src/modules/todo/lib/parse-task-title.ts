@@ -1,6 +1,6 @@
 export type ParsedTaskTitle = {
   title: string;
-  deadline: Date | null;
+  startAt: Date | null;
 };
 
 const DAY_OFFSET = { today: 0, tomorrow: 1, yesterday: -1 } as const;
@@ -71,18 +71,18 @@ export function parseTaskTitle(input: string, now = new Date()): ParsedTaskTitle
   const { date, time, word, rest, tokens } = scanTaskTitle(input, now);
   const title = rest.replace(/\s+/g, ' ').trim();
   if (tokens.length === 0 || !title) {
-    return { title: input.trim(), deadline: null };
+    return { title: input.trim(), startAt: null };
   }
 
-  const deadline = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startAt = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   if (date) {
-    deadline.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+    startAt.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
   } else if (word && word !== 'now') {
-    deadline.setDate(deadline.getDate() + DAY_OFFSET[word]);
+    startAt.setDate(startAt.getDate() + DAY_OFFSET[word]);
   }
 
   const { hours, minutes } = time ?? { hours: now.getHours(), minutes: now.getMinutes() };
-  deadline.setHours(hours, minutes);
+  startAt.setHours(hours, minutes);
 
-  return { title, deadline };
+  return { title, startAt };
 }

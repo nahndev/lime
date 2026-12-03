@@ -1,4 +1,5 @@
 import { Typography } from '@/shared/components/typography';
+import type { TaskHighlights } from '../lib/find-task-highlights';
 import type { Task } from '../todo.types';
 import { TaskList } from './task-list';
 
@@ -7,12 +8,12 @@ type TaskBoardProps = {
   isLoading: boolean;
   hasError: boolean;
   emptyText: string;
-  nextTaskIds: Set<string>;
+  highlights: TaskHighlights;
   onToggle: (id: string, isCompleted: boolean) => void;
   onRemove: (id: string) => void;
 };
 
-export function TaskBoard({ tasks, isLoading, hasError, emptyText, nextTaskIds, onToggle, onRemove }: TaskBoardProps) {
+export function TaskBoard({ tasks, isLoading, hasError, emptyText, highlights, onToggle, onRemove }: TaskBoardProps) {
   const activeTasks = tasks.filter((task) => !task.completedAt);
   const completedTasks = tasks.filter((task) => task.completedAt);
 
@@ -25,11 +26,11 @@ export function TaskBoard({ tasks, isLoading, hasError, emptyText, nextTaskIds, 
         <Typography variant="muted">{emptyText}</Typography>
       ) : (
         <>
-          <TaskList title="To do" tasks={activeTasks} nextTaskIds={nextTaskIds} onToggle={onToggle} onRemove={onRemove} />
+          <TaskList title="To do" tasks={activeTasks} highlights={highlights} onToggle={onToggle} onRemove={onRemove} />
           <TaskList
             title="Completed"
             tasks={completedTasks}
-            nextTaskIds={nextTaskIds}
+            highlights={highlights}
             onToggle={onToggle}
             onRemove={onRemove}
           />
