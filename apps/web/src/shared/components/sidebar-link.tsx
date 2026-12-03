@@ -12,7 +12,7 @@ type SidebarLinkProps = {
 
 export function SidebarLink({ href, label }: SidebarLinkProps) {
   const pathname = usePathname();
-  const isActive = href === '/' ? pathname === href : pathname.startsWith(href);
+  const isActive = pathname.startsWith(href);
 
   return (
     <Link
@@ -20,7 +20,7 @@ export function SidebarLink({ href, label }: SidebarLinkProps) {
       aria-current={isActive ? 'page' : undefined}
       className={cn(
         'block rounded-md px-3 py-2 transition-colors',
-        isActive ? 'bg-neutral-200 font-medium text-neutral-900' : 'text-neutral-600 hover:bg-neutral-100',
+        isActive ? 'bg-primary-soft font-medium text-primary-soft-foreground' : 'text-neutral-600 hover:bg-neutral-100',
       )}
     >
       <Typography as="span">{label}</Typography>

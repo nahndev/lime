@@ -13,8 +13,7 @@ export function AppSidebar() {
         </Typography>
       </Link>
       <nav className="flex flex-col gap-1">
-        <SidebarLink href="/" label="Overview" />
-        <Typography variant="label" className="mt-4 mb-1 px-3">
+        <Typography variant="label" className="mb-1 px-3 normal-case">
           Tools
         </Typography>
         {tools.map((tool) => (
