@@ -26,22 +26,17 @@ export function TaskItem({ task, isCurrent, isDelayed, onToggle, onRemove }: Tas
         isCurrent && 'rounded-md border-transparent bg-primary-soft',
       )}
     >
-      {isCurrent ? (
-        <button
-          type="button"
-          onClick={() => onToggle(task.id, true)}
-          aria-label={`Complete ${task.title}`}
-          className="grid size-4 place-content-center rounded-full text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          <LoaderCircle className="size-4 motion-safe:animate-spin" />
-        </button>
-      ) : (
+      <span className="group/check relative grid size-4 place-content-center">
         <Checkbox
           checked={isCompleted}
           onCheckedChange={(checked) => onToggle(task.id, checked === true)}
           aria-label={`Complete ${task.title}`}
+          className={cn(isCurrent && 'opacity-0 group-hover/check:opacity-100 focus-visible:opacity-100')}
         />
-      )}
+        {isCurrent && (
+          <LoaderCircle className="pointer-events-none absolute inset-0 size-4 text-primary group-hover/check:opacity-0 group-has-focus-visible/check:opacity-0 motion-safe:animate-spin" />
+        )}
+      </span>
       <Typography
         as="span"
         className={cn(
