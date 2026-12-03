@@ -1,17 +1,16 @@
-'use client';
+"use client";
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
-import { PageHeader } from '@/shared/components/page-header';
-import { Typography } from '@/shared/components/typography';
-import { useNow } from '../hooks/use-now';
-import { useTasks } from '../hooks/use-tasks';
-import { addWeeks, formatWeek, startOfWeek } from '../lib/date-range';
-import { NO_HIGHLIGHTS } from '../lib/find-task-highlights';
-import { TaskBoard } from './task-board';
+import { PageHeader } from "@/shared/components/page-header";
+import { Typography } from "@/shared/components/typography";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { useNow } from "../hooks/use-now";
+import { useTasks } from "../hooks/use-tasks";
+import { addWeeks, formatWeek, startOfWeek } from "../lib/date-range";
+import { NO_HIGHLIGHTS } from "../lib/find-task-highlights";
+import { TaskBoard } from "./task-board";
 
-
-export function HistoryPage() {
+export function TodoListPage() {
   const currentWeek = startOfWeek(useNow());
   const [weekStart, setWeekStart] = useState(currentWeek);
   const isCurrentWeek = weekStart.getTime() === currentWeek.getTime();
@@ -22,7 +21,10 @@ export function HistoryPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader title="History" description="Tasks starting, created or completed in a week." />
+      <PageHeader
+        title="List"
+        description="Tasks starting, created or completed in a week."
+      />
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -32,7 +34,10 @@ export function HistoryPage() {
         >
           <ChevronLeft className="size-4" />
         </button>
-        <Typography as="span" className="min-w-44 text-center font-medium tabular-nums">
+        <Typography
+          as="span"
+          className="min-w-44 text-center font-medium tabular-nums"
+        >
           {formatWeek(weekStart)}
         </Typography>
         <button
