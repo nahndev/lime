@@ -36,24 +36,41 @@ function parseTime(match: RegExpExecArray) {
   return hours < 24 && minutes < 60 ? { hours, minutes } : null;
 }
 
-export function parseTaskTitle(input: string, now = new Date()): ParsedTaskTitle {
+export type TimeToken = {
+  start: number;
+  end: number;
+};
+
+function scanTaskTitle(input: string, now: Date) {
   let rest = input;
-  const take = (pattern: RegExp) => {
+  const tokens: TimeToken[] = [];
+
+  const take = <T>(pattern: RegExp, read: (match: RegExpExecArray) => T | null) => {
     const match = pattern.exec(rest);
-    if (match) rest = `${rest.slice(0, match.index)} ${rest.slice(match.index + match[0].length)}`;
-    return match;
+    const value = match && read(match);
+    if (!match || value === null) return null;
+
+    const end = match.index + match[0].length;
+    tokens.push({ start: match.index, end });
+    rest = `${rest.slice(0, match.index)}${' '.repeat(match[0].length)}${rest.slice(end)}`;
+    return value;
   };
 
-  const dateMatch = take(DATE_PATTERN);
-  const date = dateMatch && parseDate(dateMatch, now);
-  const timeMatch = take(TIME_PATTERN);
-  const time = timeMatch && parseTime(timeMatch);
-  const wordMatch = take(WORD_PATTERN);
-  const word = wordMatch && (wordMatch[1].toLowerCase() as TimeWord);
+  const date = take(DATE_PATTERN, (match) => parseDate(match, now));
+  const time = take(TIME_PATTERN, parseTime);
+  const word = take(WORD_PATTERN, (match) => match[1].toLowerCase() as TimeWord);
 
+  return { date, time, word, rest, tokens: tokens.sort((a, b) => a.start - b.start) };
+}
+
+export function findTimeTokens(input: string, now = new Date()) {
+  return scanTaskTitle(input, now).tokens;
+}
+
+export function parseTaskTitle(input: string, now = new Date()): ParsedTaskTitle {
+  const { date, time, word, rest, tokens } = scanTaskTitle(input, now);
   const title = rest.replace(/\s+/g, ' ').trim();
-  const hasMatch = Boolean(date || time || word);
-  if (!hasMatch || !title) {
+  if (tokens.length === 0 || !title) {
     return { title: input.trim(), deadline: null };
   }
 

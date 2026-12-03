@@ -1,9 +1,10 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useCallback, useRef, useState } from 'react';
 import { Typography } from '@/shared/components/typography';
 import { formatDeadline } from '../lib/format-deadline';
 import { type ParsedTaskTitle, parseTaskTitle } from '../lib/parse-task-title';
+import { TaskTitleEditor } from './task-title-editor/task-title-editor';
 
 type TaskQuickAddProps = {
   onCreate: (task: ParsedTaskTitle) => Promise<void>;
@@ -11,30 +12,35 @@ type TaskQuickAddProps = {
 
 export function TaskQuickAdd({ onCreate }: TaskQuickAddProps) {
   const [value, setValue] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editorKey, setEditorKey] = useState(0);
+  const isSubmittingRef = useRef(false);
   const parsed = parseTaskTitle(value);
-  const canSubmit = parsed.title.length > 0 && !isSubmitting;
+  const canSubmit = parsed.title.length > 0;
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (!canSubmit) return;
+  const submit = useCallback(async () => {
+    const task = parseTaskTitle(value);
+    if (!task.title || isSubmittingRef.current) return;
 
-    setIsSubmitting(true);
-    await onCreate(parseTaskTitle(value));
+    isSubmittingRef.current = true;
+    await onCreate(task);
+    isSubmittingRef.current = false;
     setValue('');
-    setIsSubmitting(false);
+    setEditorKey((key) => key + 1);
+  }, [value, onCreate]);
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    void submit();
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
       <div className="flex gap-2">
-        <input
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
+        <TaskTitleEditor
+          key={editorKey}
           placeholder="e.g. Send report tomorrow 9:30, Team meeting 22/12 14:00"
-          aria-label="Task"
-          autoFocus
-          className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+          onChange={setValue}
+          onSubmit={() => void submit()}
         />
         <button
           type="submit"

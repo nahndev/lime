@@ -27,5 +27,6 @@
   - Words: `today`, `tomorrow`, `yesterday`, `now`.
   - A deadline always has a time: without an explicit time, the current time is used. Words match only as whole words; invalid dates/times are ignored; a title made only of time info is kept as-is.
 - [x] Api: `Task` model (`tasks` table, migration `20261203000000_add_tasks`), `TodoModule` with `GET/POST /rest/tasks`, `PATCH/DELETE /rest/tasks/:id`; sorted by `deadline` asc (no deadline last), then `created_at`.
-- [x] Web: `TaskQuickAdd` (input + `Add task`), `TaskList`/`TaskItem` in a fixed grid `[checkbox | deadline | title | delete]`, overdue deadlines in red, completed tasks in a separate section.
+- [x] Title editor uses Lexical (`lexical`, `@lexical/react`): `components/task-title-editor/`. A single-line plain-text editor; `TimeTokenNode` (a `TextNode`) highlights the detected date/time/word, re-segmented after each change from `findTimeTokens` while keeping the caret offset (skipped during IME composition). `Enter` submits.
+- [x] Web: `TaskQuickAdd` (title editor + `Add task`), `TaskList`/`TaskItem` in a fixed grid `[checkbox | deadline | title | delete]`, overdue deadlines in red, completed tasks in a separate section.
 - [ ] Not covered: task owner (no auth yet), editing a task, projects/priorities, recurring (daily) tasks.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTaskTitle } from './parse-task-title';
+import { findTimeTokens, parseTaskTitle } from './parse-task-title';
 
 const now = new Date(2026, 11, 3, 8, 15);
 const local = (month: number, day: number, hours = 0, minutes = 0, year = 2026) =>
@@ -61,5 +61,23 @@ describe('parseTaskTitle', () => {
 
   it('keeps the original title when only time info is given', () => {
     expect(parseTaskTitle('Tomorrow', now)).toMatchObject({ title: 'Tomorrow', deadline: null });
+  });
+});
+
+describe('findTimeTokens', () => {
+  it('returns the ranges of the detected time info', () => {
+    expect(findTimeTokens('Demo 22/12 at 14:00 tomorrow', now)).toEqual([
+      { start: 5, end: 10 },
+      { start: 11, end: 19 },
+      { start: 20, end: 28 },
+    ]);
+  });
+
+  it('ignores invalid dates', () => {
+    expect(findTimeTokens('Ticket 31/02', now)).toEqual([]);
+  });
+
+  it('keeps an invalid date in the title', () => {
+    expect(parseTaskTitle('Ticket 31/02 tomorrow', now)).toEqual({ title: 'Ticket 31/02', deadline: local(12, 4, 8, 15) });
   });
 });
