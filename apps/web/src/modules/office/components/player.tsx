@@ -15,6 +15,7 @@ import { useHoldZone } from '../hooks/use-hold-zone';
 import { useJump } from '../hooks/use-jump';
 import { usePressedKeys } from '../hooks/use-pressed-keys';
 import { getMoveDirection } from '../lib/get-move-direction';
+import { getMoveImpulse } from '../lib/get-move-impulse';
 import {
   AIM_MIN_DISTANCE,
   CAMERA_FOLLOW_SPEED,
@@ -23,7 +24,6 @@ import {
   CHARACTER_MASS,
   CHARACTER_RADIUS,
   CHARACTER_SPAWN,
-  CHARACTER_SPEED,
   CHARACTER_TURN_SPEED,
   CollisionGroup,
   MAX_FRAME_DELTA,
@@ -64,20 +64,14 @@ export function Player({ holdableRef }: PlayerProps) {
     feetOffset: CAPSULE_CENTER_HEIGHT,
   });
 
-  // Rapier resolves gravity and contacts (pushing chairs); only the horizontal velocity is driven.
-  useBeforePhysicsStep(() => {
+  // Rapier resolves gravity and contacts; the horizontal movement is a capped force (see getMoveImpulse).
+  useBeforePhysicsStep(({ timestep }) => {
     const body = bodyRef.current;
     if (!body) return;
 
     const direction = getMoveDirection(pressedKeysRef.current);
-    body.setLinvel(
-      {
-        x: direction.x * CHARACTER_SPEED,
-        y: body.linvel().y,
-        z: direction.z * CHARACTER_SPEED,
-      },
-      true,
-    );
+    const impulse = getMoveImpulse(direction, body.linvel(), body.mass(), timestep);
+    body.applyImpulse({ x: impulse.x, y: 0, z: impulse.z }, true);
   });
 
   // Runs after <Physics> (updatePriority -1) has placed the interpolated body for this frame.

@@ -60,8 +60,11 @@ export function useHeldChair({
 
     const throwHeld = (body: RapierRigidBody) => {
       const yaw = aimYawRef.current;
-      const { linear, angular } = getThrowVelocity({ x: Math.sin(yaw), z: Math.cos(yaw) });
       body.setBodyType(rapier.RigidBodyType.Dynamic, true);
+      const { linear, angular } = getThrowVelocity(
+        { x: Math.sin(yaw), z: Math.cos(yaw) },
+        body.mass(),
+      );
       setCollisionGroups(body, heldGroupsRef.current);
       body.setLinvel(linear, true);
       body.setAngvel(angular, true);

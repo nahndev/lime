@@ -4,6 +4,11 @@ export const GRAVITY = -9.81;
 export const MAX_FRAME_DELTA = 1 / 30;
 
 export const CHARACTER_SPEED = 3;
+// Movement is a capped force, not a fixed velocity, so heavy furniture slows or stops the player.
+// Force = mass × CHARACTER_MOVE_RESPONSE × (target speed − speed), at most CHARACTER_MAX_MOVE_FORCE (N).
+// With floor friction ~0.5, ~1000 N cannot slide the 250 kg cafe counter.
+export const CHARACTER_MOVE_RESPONSE = 8;
+export const CHARACTER_MAX_MOVE_FORCE = 1000;
 export const CHARACTER_MASS = 60;
 export const CHARACTER_TURN_SPEED = 12;
 export const CHARACTER_RADIUS = 0.25;
@@ -73,9 +78,12 @@ export const SMALL_TABLE_CHAIR_DISTANCE = 0.6;
 export const CAFE_COUNTER_POSITION = [-5.73, 1.29] as const;
 
 // Velocity given to a thrown chair.
-export const CHAIR_THROW_SPEED = 5;
-export const CHAIR_THROW_LIFT = 3;
-export const CHAIR_THROW_SPIN = 4;
+export const THROW_SPEED = 5;
+export const THROW_LIFT = 3;
+export const THROW_SPIN = 4;
+// Up to this mass (kg) a throw gets the full velocity; heavier ones get THROW_FULL_SPEED_MASS / mass of it
+// (same throw impulse).
+export const THROW_FULL_SPEED_MASS = 15;
 
 // Cylinder around the player, from the feet up: furniture touching it can be held.
 export const HOLD_ZONE_RADIUS = 1;
