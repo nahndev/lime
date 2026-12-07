@@ -9,6 +9,22 @@ export const CHARACTER_RADIUS = 0.25;
 export const CHARACTER_HALF_HEIGHT = 0.32;
 export const CHARACTER_SPAWN = { x: 0, y: 1, z: 0 } as const;
 
+export const CHARACTER_MODEL_URL = '/models/chibi.glb';
+// The model is ~1.75 m tall; scaled to the capsule height (~1.14 m).
+export const CHARACTER_MODEL_SCALE = 0.65;
+export const CHARACTER_ANIMATION_FADE = 0.2;
+
+// Clip names in `chibi.glb`.
+export const CharacterAnimation = {
+  IDLE: 'Idle',
+  WALK: 'Walk',
+  RUN: 'Run',
+  WAVE: 'Wave',
+  JUMP: 'Jump',
+} as const;
+
+export type CharacterAnimation = (typeof CharacterAnimation)[keyof typeof CharacterAnimation];
+
 export const CONTROLLER_OFFSET = 0.01;
 export const CONTROLLER_SNAP_DISTANCE = 0.2;
 export const CONTROLLER_STEP_HEIGHT = 0.15;
