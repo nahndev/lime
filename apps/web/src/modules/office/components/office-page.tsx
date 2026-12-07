@@ -4,7 +4,7 @@ import { OfficeCanvas } from './office-canvas';
 export function OfficePage() {
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col gap-4">
-      <PageHeader title="Office" description="Move with W A S D or the arrow keys." />
+      <PageHeader title="Office" description="Move with W A S D or the arrow keys, aim with the mouse. Click a nearby chair to hold it, click again to throw it." />
       <OfficeCanvas />
     </div>
   );

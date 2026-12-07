@@ -45,6 +45,14 @@ export const CHAIR_THROW_LIFT = 3;
 export const CHAIR_THROW_SPIN = 4;
 export const CHAIR_THROW_COOLDOWN = 0.5;
 
+// Horizontal distance from the player within which a clicked chair can be held.
+export const CHAIR_HOLD_REACH = 1.6;
+// Held chair's origin above the player's feet: carried over the head, clear of the capsule.
+export const CHAIR_HOLD_HEIGHT = 1.25;
+export const CHAIR_HOLD_FOLLOW_SPEED = 15;
+export const POINTER_RAY_LENGTH = 100;
+export const AIM_MIN_DISTANCE = 0.2;
+
 export const CONTROLLER_OFFSET = 0.01;
 export const CONTROLLER_SNAP_DISTANCE = 0.2;
 export const CONTROLLER_STEP_HEIGHT = 0.15;

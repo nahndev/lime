@@ -10,11 +10,13 @@ import {
   type RapierRigidBody,
 } from '@react-three/rapier';
 import { useEffect, useRef, useState } from 'react';
-import { Vector3, type Group } from 'three';
+import { Plane, Vector3, type Group } from 'three';
+import { useHeldChair } from '../hooks/use-held-chair';
 import { usePressedKeys } from '../hooks/use-pressed-keys';
 import { getMoveDirection } from '../lib/get-move-direction';
 import { getThrowVelocity } from '../lib/get-throw-velocity';
 import {
+  AIM_MIN_DISTANCE,
   CAMERA_FOLLOW_SPEED,
   CAMERA_OFFSET,
   CHAIR_THROW_COOLDOWN,
@@ -50,9 +52,17 @@ export function Player() {
   const pressedKeysRef = usePressedKeys();
   const [cameraTarget] = useState(() => new Vector3());
   const [cameraGoal] = useState(() => new Vector3());
+  const [groundPlane] = useState(() => new Plane(new Vector3(0, 1, 0)));
+  const [aimPoint] = useState(() => new Vector3());
+  const aimYawRef = useRef(Math.PI);
   const controllerRef = useRef<CharacterController>(null);
   const physicsTimeRef = useRef(0);
   const lastThrowTimesRef = useRef(new Map<number, number>());
+  const heldChairRef = useHeldChair({
+    playerBodyRef: bodyRef,
+    feetOffset: CAPSULE_CENTER_HEIGHT,
+    aimYawRef,
+  });
 
   useEffect(() => {
     const controller = world.createCharacterController(CONTROLLER_OFFSET);
@@ -76,11 +86,18 @@ export function Player() {
     const direction = getMoveDirection(pressedKeysRef.current);
     verticalVelocityRef.current =
       (controller.computedGrounded() ? 0 : verticalVelocityRef.current) + GRAVITY * timestep;
-    controller.computeColliderMovement(collider, {
-      x: direction.x * CHARACTER_SPEED * timestep,
-      y: verticalVelocityRef.current * timestep,
-      z: direction.z * CHARACTER_SPEED * timestep,
-    });
+    const heldChair = heldChairRef.current;
+    controller.computeColliderMovement(
+      collider,
+      {
+        x: direction.x * CHARACTER_SPEED * timestep,
+        y: verticalVelocityRef.current * timestep,
+        z: direction.z * CHARACTER_SPEED * timestep,
+      },
+      undefined,
+      undefined,
+      (obstacle) => !heldChair || obstacle.parent()?.handle !== heldChair.handle,
+    );
     if (direction.x !== 0 || direction.z !== 0) {
       for (let index = 0; index < controller.numComputedCollisions(); index++) {
         const hitBody = controller.computedCollision(index)?.collider?.parent();
@@ -106,7 +123,7 @@ export function Player() {
   });
 
   // Runs after <Physics> (updatePriority -1) has placed the interpolated body for this frame.
-  useFrame(({ camera }, frameDelta) => {
+  useFrame(({ camera, pointer, raycaster }, frameDelta) => {
     const model = modelRef.current;
     if (!model) return;
 
@@ -115,13 +132,20 @@ export function Player() {
     const isMoving = direction.x !== 0 || direction.z !== 0;
     isMovingRef.current = isMoving;
 
-    if (isMoving) {
-      const targetYaw = Math.atan2(direction.x, direction.z);
-      model.rotation.y +=
-        shortestAngle(model.rotation.y, targetYaw) * Math.min(1, delta * CHARACTER_TURN_SPEED);
-    }
-
     model.getWorldPosition(cameraTarget);
+
+    // Face the point under the mouse on the ground at the player's feet.
+    groundPlane.constant = -cameraTarget.y;
+    raycaster.setFromCamera(pointer, camera);
+    if (
+      raycaster.ray.intersectPlane(groundPlane, aimPoint) &&
+      Math.hypot(aimPoint.x - cameraTarget.x, aimPoint.z - cameraTarget.z) > AIM_MIN_DISTANCE
+    ) {
+      aimYawRef.current = Math.atan2(aimPoint.x - cameraTarget.x, aimPoint.z - cameraTarget.z);
+    }
+    model.rotation.y +=
+      shortestAngle(model.rotation.y, aimYawRef.current) * Math.min(1, delta * CHARACTER_TURN_SPEED);
+
     cameraTarget.y += CAPSULE_CENTER_HEIGHT;
     cameraGoal.copy(cameraTarget).add(CAMERA_OFFSET);
     camera.position.lerp(cameraGoal, Math.min(1, delta * CAMERA_FOLLOW_SPEED));
