@@ -1,16 +1,17 @@
-'use client';
+"use client";
 
-import { useAnimations, useGLTF } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import { Mesh, type Group } from 'three';
-import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { useAnimations, useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { Mesh, type Group } from "three";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
 import {
   CHARACTER_ANIMATION_FADE,
   CHARACTER_MODEL_SCALE,
   CHARACTER_MODEL_URL,
+  CHARACTER_WALK_TIME_SCALE,
   CharacterAnimation,
-} from '../office.constants';
+} from "../office.constants";
 
 type ChibiCharacterProps = {
   isMovingRef: RefObject<boolean>;
@@ -41,12 +42,16 @@ export function ChibiCharacter({ isMovingRef }: ChibiCharacterProps) {
   }, [actions]);
 
   useFrame(() => {
-    const next = isMovingRef.current ? CharacterAnimation.WALK : CharacterAnimation.IDLE;
+    const next = isMovingRef.current
+      ? CharacterAnimation.WALK
+      : CharacterAnimation.IDLE;
     const current = currentAnimationRef.current;
     if (next === current) return;
 
     const nextAction = actions[next];
     if (!nextAction) return;
+    nextAction.timeScale =
+      next === CharacterAnimation.WALK ? CHARACTER_WALK_TIME_SCALE : 1;
     nextAction.reset().fadeIn(CHARACTER_ANIMATION_FADE).play();
     if (current) actions[current]?.fadeOut(CHARACTER_ANIMATION_FADE);
     currentAnimationRef.current = next;
