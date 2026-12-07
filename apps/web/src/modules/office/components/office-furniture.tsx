@@ -6,6 +6,7 @@ import { ConvexHullCollider, RigidBody, type RapierRigidBody } from '@react-thre
 import { MousePointerClickIcon } from 'lucide-react';
 import { useMemo, useRef, type RefObject } from 'react';
 import { Box3, Mesh, type Group } from 'three';
+import { FURNITURE_COLLISION_GROUPS } from '../lib/collision-groups';
 import { getHullPoints } from '../lib/get-hull-points';
 import {
   FURNITURE_ANGULAR_DAMPING,
@@ -72,7 +73,12 @@ export function OfficeFurniture({ model, position, yaw, holdableRef }: OfficeFur
       >
         <primitive object={object} />
         {hulls.map((points, index) => (
-          <ConvexHullCollider key={index} args={[points]} mass={model.mass / hulls.length} />
+          <ConvexHullCollider
+            key={index}
+            args={[points]}
+            mass={model.mass / hulls.length}
+            collisionGroups={FURNITURE_COLLISION_GROUPS}
+          />
         ))}
       </RigidBody>
       <group ref={iconAnchorRef}>

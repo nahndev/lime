@@ -112,6 +112,8 @@ export const AXIS_ALIGNED_EPSILON = 1e-6;
 export const CollisionGroup = {
   PLAYER: 0,
   HELD: 1,
+  MAP: 2,
+  FURNITURE: 3,
 } as const;
 
 export type CollisionGroup = (typeof CollisionGroup)[keyof typeof CollisionGroup];

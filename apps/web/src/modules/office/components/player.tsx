@@ -3,7 +3,6 @@
 import { useFrame } from '@react-three/fiber';
 import {
   CapsuleCollider,
-  interactionGroups,
   RigidBody,
   useBeforePhysicsStep,
   type RapierRigidBody,
@@ -14,6 +13,7 @@ import { useHeldChair } from '../hooks/use-held-chair';
 import { useHoldZone } from '../hooks/use-hold-zone';
 import { useJump } from '../hooks/use-jump';
 import { usePressedKeys } from '../hooks/use-pressed-keys';
+import { PLAYER_COLLISION_GROUPS } from '../lib/collision-groups';
 import { getMoveDirection } from '../lib/get-move-direction';
 import { getMoveImpulse } from '../lib/get-move-impulse';
 import {
@@ -25,14 +25,12 @@ import {
   CHARACTER_RADIUS,
   CHARACTER_SPAWN,
   CHARACTER_TURN_SPEED,
-  CollisionGroup,
   MAX_FRAME_DELTA,
 } from '../office.constants';
 import { ChibiCharacter } from './chibi-character';
 import { HoldZone } from './hold-zone';
 
 const CAPSULE_CENTER_HEIGHT = CHARACTER_HALF_HEIGHT + CHARACTER_RADIUS;
-const PLAYER_COLLISION_GROUPS = interactionGroups(CollisionGroup.PLAYER);
 
 const shortestAngle = (from: number, to: number) =>
   Math.atan2(Math.sin(to - from), Math.cos(to - from));

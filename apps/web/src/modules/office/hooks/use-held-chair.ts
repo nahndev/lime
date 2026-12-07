@@ -1,24 +1,20 @@
 'use client';
 
 import { useThree } from '@react-three/fiber';
-import {
-  interactionGroups,
-  useBeforePhysicsStep,
-  useRapier,
-  type RapierRigidBody,
-} from '@react-three/rapier';
+import { useBeforePhysicsStep, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Euler, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
+import {
+  FURNITURE_COLLISION_GROUPS,
+  HELD_COLLISION_GROUPS,
+  THROWN_COLLISION_GROUPS,
+} from '../lib/collision-groups';
 import { getThrowVelocity } from '../lib/get-throw-velocity';
 import {
   CHAIR_HOLD_FOLLOW_SPEED,
   CHAIR_HOLD_HEIGHT,
-  CollisionGroup,
   POINTER_RAY_LENGTH,
 } from '../office.constants';
-
-// Collides with nothing while carried, so it never pushes the player.
-const HELD_COLLISION_GROUPS = interactionGroups(CollisionGroup.HELD, CollisionGroup.HELD);
 
 const setCollisionGroups = (body: RapierRigidBody, groups: number) => {
   for (let index = 0; index < body.numColliders(); index++) {
@@ -44,7 +40,7 @@ export function useHeldChair({
   const { rapier, world } = useRapier();
   const { camera, gl } = useThree();
   const heldBodyRef = useRef<RapierRigidBody | null>(null);
-  const heldGroupsRef = useRef(0);
+  const thrownBodiesRef = useRef(new Set<RapierRigidBody>());
   const [helpers] = useState(() => ({
     raycaster: new Raycaster(),
     pointer: new Vector2(),
@@ -65,7 +61,8 @@ export function useHeldChair({
         { x: Math.sin(yaw), z: Math.cos(yaw) },
         body.mass(),
       );
-      setCollisionGroups(body, heldGroupsRef.current);
+      setCollisionGroups(body, THROWN_COLLISION_GROUPS);
+      thrownBodiesRef.current.add(body);
       body.setLinvel(linear, true);
       body.setAngvel(angular, true);
       heldBodyRef.current = null;
@@ -113,7 +110,7 @@ export function useHeldChair({
         clicked && holdableRef.current.has(clicked.handle) ? clicked : getNearestHoldable(player);
       if (!body) return;
 
-      heldGroupsRef.current = body.collider(0).collisionGroups();
+      thrownBodiesRef.current.delete(body);
       setCollisionGroups(body, HELD_COLLISION_GROUPS);
       body.setBodyType(rapier.RigidBodyType.KinematicPositionBased, true);
       heldBodyRef.current = body;
@@ -130,7 +127,38 @@ export function useHeldChair({
     return () => canvas.removeEventListener('pointerdown', onPointerDown);
   }, [aimYawRef, camera, gl, helpers, holdableRef, playerBodyRef, rapier, world]);
 
+  // Overlaps any non-fixed collider (furniture, player) other than its own.
+  const isOverlapping = (body: RapierRigidBody) => {
+    for (let index = 0; index < body.numColliders(); index++) {
+      const collider = body.collider(index);
+      let isTouching = false;
+      world.intersectionsWithShape(
+        collider.translation(),
+        collider.rotation(),
+        collider.shape,
+        () => {
+          isTouching = true;
+          return false;
+        },
+        rapier.QueryFilterFlags.EXCLUDE_FIXED | rapier.QueryFilterFlags.EXCLUDE_SENSORS,
+        undefined,
+        undefined,
+        body,
+      );
+      if (isTouching) return true;
+    }
+    return false;
+  };
+
   useBeforePhysicsStep(({ timestep }) => {
+    // A thrown object collides with furniture and the player again only once it is clear of them,
+    // so Rapier never pushes overlapping bodies apart.
+    for (const body of thrownBodiesRef.current) {
+      if (isOverlapping(body)) continue;
+      setCollisionGroups(body, FURNITURE_COLLISION_GROUPS);
+      thrownBodiesRef.current.delete(body);
+    }
+
     const held = heldBodyRef.current;
     const player = playerBodyRef.current;
     if (!held || !player) return;
