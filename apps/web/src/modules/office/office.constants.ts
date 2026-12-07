@@ -4,6 +4,7 @@ export const GRAVITY = -9.81;
 export const MAX_FRAME_DELTA = 1 / 30;
 
 export const CHARACTER_SPEED = 3;
+export const CHARACTER_MASS = 60;
 export const CHARACTER_TURN_SPEED = 12;
 export const CHARACTER_RADIUS = 0.25;
 export const CHARACTER_HALF_HEIGHT = 0.32;
@@ -39,11 +40,10 @@ export const CHAIR_SPAWNS = [
   { position: [-2.4, 0, 1.2], yaw: Math.PI / 2 },
 ] as const;
 
-// Velocity change given to a chair the player walks into.
+// Velocity given to a thrown chair.
 export const CHAIR_THROW_SPEED = 5;
 export const CHAIR_THROW_LIFT = 3;
 export const CHAIR_THROW_SPIN = 4;
-export const CHAIR_THROW_COOLDOWN = 0.5;
 
 // Horizontal distance from the player within which a clicked chair can be held.
 export const CHAIR_HOLD_REACH = 1.6;
@@ -53,15 +53,19 @@ export const CHAIR_HOLD_FOLLOW_SPEED = 15;
 export const POINTER_RAY_LENGTH = 100;
 export const AIM_MIN_DISTANCE = 0.2;
 
-export const CONTROLLER_OFFSET = 0.01;
-export const CONTROLLER_SNAP_DISTANCE = 0.2;
-export const CONTROLLER_STEP_HEIGHT = 0.15;
-
 export const CAMERA_OFFSET = { x: 0, y: 6, z: 7 } as const;
 export const CAMERA_FOLLOW_SPEED = 5;
 
 export const MIN_COLLIDER_HALF_EXTENT = 0.02;
 export const AXIS_ALIGNED_EPSILON = 1e-6;
+
+// Rapier collision group indices (0-15).
+export const CollisionGroup = {
+  PLAYER: 0,
+  HELD: 1,
+} as const;
+
+export type CollisionGroup = (typeof CollisionGroup)[keyof typeof CollisionGroup];
 
 export const MoveKey = {
   FORWARD: ["KeyW", "ArrowUp"],

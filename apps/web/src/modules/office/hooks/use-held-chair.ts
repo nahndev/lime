@@ -1,7 +1,12 @@
 'use client';
 
 import { useThree } from '@react-three/fiber';
-import { useBeforePhysicsStep, useRapier, type RapierRigidBody } from '@react-three/rapier';
+import {
+  interactionGroups,
+  useBeforePhysicsStep,
+  useRapier,
+  type RapierRigidBody,
+} from '@react-three/rapier';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Euler, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
 import { getThrowVelocity } from '../lib/get-throw-velocity';
@@ -9,8 +14,18 @@ import {
   CHAIR_HOLD_FOLLOW_SPEED,
   CHAIR_HOLD_HEIGHT,
   CHAIR_HOLD_REACH,
+  CollisionGroup,
   POINTER_RAY_LENGTH,
 } from '../office.constants';
+
+// Collides with nothing while carried, so it never pushes the player.
+const HELD_COLLISION_GROUPS = interactionGroups(CollisionGroup.HELD, CollisionGroup.HELD);
+
+const setCollisionGroups = (body: RapierRigidBody, groups: number) => {
+  for (let index = 0; index < body.numColliders(); index++) {
+    body.collider(index).setCollisionGroups(groups);
+  }
+};
 
 type UseHeldChairOptions = {
   playerBodyRef: RefObject<RapierRigidBody | null>;
@@ -24,6 +39,7 @@ export function useHeldChair({ playerBodyRef, feetOffset, aimYawRef }: UseHeldCh
   const { rapier, world } = useRapier();
   const { camera, gl } = useThree();
   const heldBodyRef = useRef<RapierRigidBody | null>(null);
+  const heldGroupsRef = useRef(0);
   const [helpers] = useState(() => ({
     raycaster: new Raycaster(),
     pointer: new Vector2(),
@@ -41,6 +57,7 @@ export function useHeldChair({ playerBodyRef, feetOffset, aimYawRef }: UseHeldCh
       const yaw = aimYawRef.current;
       const { linear, angular } = getThrowVelocity({ x: Math.sin(yaw), z: Math.cos(yaw) });
       body.setBodyType(rapier.RigidBodyType.Dynamic, true);
+      setCollisionGroups(body, heldGroupsRef.current);
       body.setLinvel(linear, true);
       body.setAngvel(angular, true);
       heldBodyRef.current = null;
@@ -73,6 +90,8 @@ export function useHeldChair({ playerBodyRef, feetOffset, aimYawRef }: UseHeldCh
       const feet = player.translation();
       if (Math.hypot(chair.x - feet.x, chair.z - feet.z) > CHAIR_HOLD_REACH) return;
 
+      heldGroupsRef.current = body.collider(0).collisionGroups();
+      setCollisionGroups(body, HELD_COLLISION_GROUPS);
       body.setBodyType(rapier.RigidBodyType.KinematicPositionBased, true);
       heldBodyRef.current = body;
     };
@@ -105,6 +124,4 @@ export function useHeldChair({ playerBodyRef, feetOffset, aimYawRef }: UseHeldCh
     held.setNextKinematicTranslation(position);
     held.setNextKinematicRotation(rotation);
   });
-
-  return heldBodyRef;
 }

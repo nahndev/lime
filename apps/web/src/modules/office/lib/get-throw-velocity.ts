@@ -3,7 +3,7 @@ import type { MoveDirection } from './get-move-direction';
 
 type Vector = { x: number; y: number; z: number };
 
-// Flies along the move direction with some lift and tumbles forward (spin axis = up × direction).
+// Flies along the direction with some lift and tumbles forward (spin axis = up × direction).
 export function getThrowVelocity(direction: MoveDirection): { linear: Vector; angular: Vector } {
   return {
     linear: {
