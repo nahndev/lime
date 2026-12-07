@@ -2,7 +2,7 @@
 
 import AppLogo from "@/shared/components/app-logo";
 import type { LucideIcon } from "lucide-react";
-import { Book, SquareKanbanIcon } from "lucide-react";
+import { Book, Building2Icon, SquareKanbanIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SidebarNav } from "./sidebar-nav";
@@ -28,6 +28,10 @@ export const SYSTEM_NAV_ITEMS: readonly SystemNavGroup[] = [
       { label: "Daily", href: "/todo", icon: SquareKanbanIcon },
       { label: "List", href: "/todo/list", icon: Book },
     ],
+  },
+  {
+    label: "Office",
+    children: [{ label: "Office", href: "/office", icon: Building2Icon }],
   },
 ];
 
