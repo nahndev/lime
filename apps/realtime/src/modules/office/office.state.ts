@@ -1,6 +1,6 @@
 import { schema, t, type SchemaType } from '@colyseus/schema';
 
-// Position of the capsule center; client-authoritative.
+// Simulated by the server from the player's input; position of the feet.
 export const OfficePlayer = schema(
   {
     userId: t.string(),
@@ -11,17 +11,20 @@ export const OfficePlayer = schema(
     yaw: t.float32().default(0),
     isMoving: t.boolean().default(false),
     isJumping: t.boolean().default(false),
+    // Furniture carried, -1 when none.
+    heldId: t.int16().default(-1),
+    // Furniture in the hold zone that a click would pick up.
+    holdableIds: t.array('uint8'),
   },
   'OfficePlayer',
 );
 
 export type OfficePlayer = SchemaType<typeof OfficePlayer>;
 
-// Simulated by its owner (a session id, empty when at rest); the others follow its pose.
+// Origin on the floor, center of the footprint.
 export const OfficeFurniture = schema(
   {
-    ownerId: t.string().default(''),
-    isHeld: t.boolean().default(false),
+    model: t.string(),
     x: t.float32().default(0),
     y: t.float32().default(0),
     z: t.float32().default(0),
@@ -35,7 +38,7 @@ export const OfficeFurniture = schema(
 
 export type OfficeFurniture = SchemaType<typeof OfficeFurniture>;
 
-// `players` by session id; `furniture` by layout index, added the first time a piece is claimed.
+// `players` by session id; `furniture` by layout index.
 export const OfficeState = schema(
   {
     players: t.map(OfficePlayer),

@@ -9,34 +9,14 @@ export const officeJoinOptionsSchema = z.object({
 
 export type OfficeJoinOptions = z.infer<typeof officeJoinOptionsSchema>;
 
-export const moveMessageSchema = z.object({
-  x: z.number(),
-  y: z.number(),
-  z: z.number(),
+// Move direction (normalized by the server) and aim yaw.
+export const inputMessageSchema = z.object({
+  x: z.number().min(-1).max(1),
+  z: z.number().min(-1).max(1),
   yaw: z.number(),
-  isMoving: z.boolean(),
-  isJumping: z.boolean(),
 });
 
-const furniturePoseSchema = z.object({
-  id: z.int().min(0).max(OFFICE_MAX_FURNITURE_ID),
-  x: z.number(),
-  y: z.number(),
-  z: z.number(),
-  qx: z.number(),
-  qy: z.number(),
-  qz: z.number(),
-  qw: z.number(),
+// Clicked furniture, if any.
+export const interactMessageSchema = z.object({
+  id: z.int().min(0).max(OFFICE_MAX_FURNITURE_ID).optional(),
 });
-
-export type FurniturePose = z.infer<typeof furniturePoseSchema>;
-
-export const furnitureUpdateSchema = furniturePoseSchema.extend({ isHeld: z.boolean() });
-
-export type FurnitureUpdate = z.infer<typeof furnitureUpdateSchema>;
-
-export const syncFurnitureMessageSchema = z.object({
-  items: z.array(furnitureUpdateSchema).max(OFFICE_MAX_FURNITURE_ID + 1),
-});
-
-export const releaseFurnitureMessageSchema = furniturePoseSchema;

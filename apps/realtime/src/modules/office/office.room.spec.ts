@@ -3,10 +3,11 @@ import { OFFICE_ROOM_NAME, OfficeCloseCode, OfficeMessage } from '@lime/constant
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createServer } from '../../server.js';
+import { getFurnitureLayout } from './get-furniture-layout.js';
 import type { OfficeRoom } from './office.room.js';
 
-const POSE = { x: 1, y: 0.5, z: -2, qx: 0, qy: 0, qz: 0, qw: 1 };
 const profile = (name = 'Lime') => ({ userId: randomUUID(), name });
+const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 describe('OfficeRoom', () => {
   let colyseus: ColyseusTestServer;
@@ -19,6 +20,12 @@ describe('OfficeRoom', () => {
   beforeEach(async () => {
     await colyseus.cleanup();
     room = await colyseus.createRoom<OfficeRoom>(OFFICE_ROOM_NAME);
+  });
+
+  it('builds the furniture of the floor plan', () => {
+    const layout = getFurnitureLayout();
+    expect(room.state.furniture.size).toBe(layout.length);
+    expect(room.state.furniture.get('0')?.model).toBe(layout[0].model);
   });
 
   it('rejects a join without a valid profile', async () => {
@@ -48,45 +55,29 @@ describe('OfficeRoom', () => {
     expect([...room.state.players.keys()]).toEqual([second.sessionId]);
   });
 
-  it('updates the sender only on move', async () => {
-    const alice = await colyseus.connectTo(room, profile());
-    alice.send(OfficeMessage.MOVE, { x: 2, y: 1, z: 3, yaw: 0.5, isMoving: true, isJumping: false });
-    await room.waitForMessage(OfficeMessage.MOVE);
+  it('moves the player from its input and syncs the pose to every client', async () => {
+    const alice = await colyseus.connectTo(room, profile('Alice'));
+    const bob = await colyseus.connectTo(room, profile('Bob'));
+    await wait(300);
+    const start = room.state.players.get(alice.sessionId)!.x;
 
-    expect(room.state.players.get(alice.sessionId)).toMatchObject({ x: 2, y: 1, z: 3, isMoving: true });
+    alice.send(OfficeMessage.INPUT, { x: 1, z: 0, yaw: Math.PI / 2 });
+    await wait(400);
+    const player = room.state.players.get(alice.sessionId)!;
+    expect(player.x - start).toBeGreaterThan(0.5);
+    expect(player.isMoving).toBe(true);
+
+    await bob.waitForNextPatch();
+    expect(bob.state.players.get(alice.sessionId)?.x).toBeCloseTo(player.x, 0);
   });
 
-  it('gives furniture to one owner at a time', async () => {
+  it('ignores an input out of range', async () => {
     const alice = await colyseus.connectTo(room, profile());
-    const bob = await colyseus.connectTo(room, profile());
+    await wait(300);
+    const start = room.state.players.get(alice.sessionId)!.x;
 
-    alice.send(OfficeMessage.CLAIM_FURNITURE, { id: 3, isHeld: true, ...POSE });
-    await room.waitForMessage(OfficeMessage.CLAIM_FURNITURE);
-    bob.send(OfficeMessage.CLAIM_FURNITURE, { id: 3, isHeld: true, ...POSE, x: 9 });
-    await room.waitForMessage(OfficeMessage.CLAIM_FURNITURE);
-    bob.send(OfficeMessage.SYNC_FURNITURE, { items: [{ id: 3, isHeld: false, ...POSE, x: 9 }] });
-    await room.waitForMessage(OfficeMessage.SYNC_FURNITURE);
-
-    expect(room.state.furniture.get('3')).toMatchObject({ ownerId: alice.sessionId, isHeld: true, x: 1 });
-
-    alice.send(OfficeMessage.RELEASE_FURNITURE, { id: 3, ...POSE, x: 4 });
-    await room.waitForMessage(OfficeMessage.RELEASE_FURNITURE);
-    expect(room.state.furniture.get('3')).toMatchObject({ ownerId: '', isHeld: false, x: 4 });
-
-    bob.send(OfficeMessage.CLAIM_FURNITURE, { id: 3, isHeld: false, ...POSE });
-    await room.waitForMessage(OfficeMessage.CLAIM_FURNITURE);
-    expect(room.state.furniture.get('3')?.ownerId).toBe(bob.sessionId);
-  });
-
-  it('frees the furniture of a player who leaves', async () => {
-    const alice = await colyseus.connectTo(room, profile());
-    // Keeps the room from being disposed once Alice leaves.
-    await colyseus.connectTo(room, profile());
-    alice.send(OfficeMessage.CLAIM_FURNITURE, { id: 0, isHeld: true, ...POSE });
-    await room.waitForMessage(OfficeMessage.CLAIM_FURNITURE);
-
-    await alice.leave();
-    await room.waitForNextPatch();
-    expect(room.state.furniture.get('0')).toMatchObject({ ownerId: '', isHeld: false, x: 1 });
+    alice.send(OfficeMessage.INPUT, { x: 50, z: 0, yaw: 0 });
+    await wait(300);
+    expect(room.state.players.get(alice.sessionId)!.x).toBeCloseTo(start, 1);
   });
 });

@@ -15,6 +15,7 @@
     "@colyseus/core": "^0.18.30",
     "@colyseus/schema": "^5.0.52",
     "@colyseus/ws-transport": "^0.18.5",
+    "@dimforge/rapier3d-compat": "0.19.2",
     "@lime/constants": "workspace:*",
     "dotenv": "^18.0.10",
     "zod": "^4.6.7"
