@@ -17,6 +17,7 @@ export const CAMERA_OFFSET = { x: 0, y: 6, z: 7 } as const;
 export const CAMERA_FOLLOW_SPEED = 5;
 
 export const MIN_COLLIDER_HALF_EXTENT = 0.02;
+export const AXIS_ALIGNED_EPSILON = 1e-6;
 
 export const MoveKey = {
   FORWARD: ['KeyW', 'ArrowUp'],

@@ -1,5 +1,5 @@
-import { Box3, Euler, Mesh, Quaternion, Vector3, type Object3D } from 'three';
-import { MIN_COLLIDER_HALF_EXTENT } from '../office.constants';
+import { Box3, Euler, Matrix4, Mesh, Quaternion, Vector3, type Object3D } from 'three';
+import { AXIS_ALIGNED_EPSILON, MIN_COLLIDER_HALF_EXTENT } from '../office.constants';
 
 type Tuple3 = [number, number, number];
 
@@ -9,8 +9,26 @@ export type MapCollider = {
   rotation: Tuple3;
 };
 
-// One cuboid per mesh (floor, walls, glass, columns), oriented like the mesh,
-// plus a ground slab under the whole map.
+const rotationMatrix = new Matrix4();
+
+// True when the rotation only swaps or flips axes (multiples of 90°).
+const isAxisAligned = (quaternion: Quaternion) =>
+  rotationMatrix
+    .makeRotationFromQuaternion(quaternion)
+    .elements.every(
+      (value) =>
+        Math.abs(value) < AXIS_ALIGNED_EPSILON || Math.abs(Math.abs(value) - 1) < AXIS_ALIGNED_EPSILON,
+    );
+
+const toHalfExtents = (size: Vector3): Tuple3 => [
+  Math.max(Math.abs(size.x) / 2, MIN_COLLIDER_HALF_EXTENT),
+  Math.max(Math.abs(size.y) / 2, MIN_COLLIDER_HALF_EXTENT),
+  Math.max(Math.abs(size.z) / 2, MIN_COLLIDER_HALF_EXTENT),
+];
+
+// One cuboid per mesh (floor, walls, glass, columns) plus a ground slab under the whole map.
+// Meshes turned by multiples of 90° get a world-aligned cuboid: Rapier's character controller
+// stalls on a rotated thin floor cuboid.
 export function getMapColliders(map: Object3D): MapCollider[] {
   map.updateMatrixWorld(true);
 
@@ -27,17 +45,27 @@ export function getMapColliders(map: Object3D): MapCollider[] {
     if (!(object instanceof Mesh)) return;
 
     object.geometry.computeBoundingBox();
+    object.matrixWorld.decompose(position, quaternion, scale);
+
+    if (isAxisAligned(quaternion)) {
+      box.copy(object.geometry.boundingBox).applyMatrix4(object.matrixWorld);
+      box.getCenter(center);
+      box.getSize(size);
+      colliders.push({
+        halfExtents: toHalfExtents(size),
+        position: [center.x, center.y, center.z],
+        rotation: [0, 0, 0],
+      });
+      return;
+    }
+
     box.copy(object.geometry.boundingBox);
     box.getCenter(center).applyMatrix4(object.matrixWorld);
-    box.getSize(size);
-    object.matrixWorld.decompose(position, quaternion, scale);
+    box.getSize(size).multiply(scale);
     euler.setFromQuaternion(quaternion);
 
-    const halfExtent = (axis: 'x' | 'y' | 'z') =>
-      Math.max((size[axis] * Math.abs(scale[axis])) / 2, MIN_COLLIDER_HALF_EXTENT);
-
     colliders.push({
-      halfExtents: [halfExtent('x'), halfExtent('y'), halfExtent('z')],
+      halfExtents: toHalfExtents(size),
       position: [center.x, center.y, center.z],
       rotation: [euler.x, euler.y, euler.z],
     });
