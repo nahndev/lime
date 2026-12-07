@@ -1,4 +1,4 @@
-import { Box3, Euler, Matrix4, Mesh, Quaternion, Vector3, type Object3D } from 'three';
+import { Box3, Euler, Matrix4, Quaternion, Vector3, type Mesh, type Object3D } from 'three';
 import { AXIS_ALIGNED_EPSILON, MIN_COLLIDER_HALF_EXTENT } from '../office.constants';
 
 type Tuple3 = [number, number, number];
@@ -42,13 +42,14 @@ export function getMapColliders(map: Object3D): MapCollider[] {
   const colliders: MapCollider[] = [];
 
   map.traverse((object) => {
-    if (!(object instanceof Mesh)) return;
+    if (!(object as Mesh).isMesh) return;
+    const mesh = object as Mesh;
 
-    object.geometry.computeBoundingBox();
-    object.matrixWorld.decompose(position, quaternion, scale);
+    mesh.geometry.computeBoundingBox();
+    mesh.matrixWorld.decompose(position, quaternion, scale);
 
     if (isAxisAligned(quaternion)) {
-      box.copy(object.geometry.boundingBox).applyMatrix4(object.matrixWorld);
+      box.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld);
       box.getCenter(center);
       box.getSize(size);
       colliders.push({
@@ -59,8 +60,8 @@ export function getMapColliders(map: Object3D): MapCollider[] {
       return;
     }
 
-    box.copy(object.geometry.boundingBox);
-    box.getCenter(center).applyMatrix4(object.matrixWorld);
+    box.copy(mesh.geometry.boundingBox!);
+    box.getCenter(center).applyMatrix4(mesh.matrixWorld);
     box.getSize(size).multiply(scale);
     euler.setFromQuaternion(quaternion);
 

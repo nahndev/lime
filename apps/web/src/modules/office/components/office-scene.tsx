@@ -1,16 +1,15 @@
 'use client';
 
 import { Canvas } from '@react-three/fiber';
-import { Physics } from '@react-three/rapier';
 import { Suspense, useRef } from 'react';
-import { useRemotePlayers } from '../hooks/use-remote-players';
-import { CAMERA_OFFSET, CHARACTER_SPAWN, GRAVITY } from '../office.constants';
+import { useRoomEntries } from '../hooks/use-room-entries';
+import { CAMERA_OFFSET } from '../office.constants';
 import type { OfficeRoom } from '../office.types';
-import { OfficeInterior } from './office-interior';
+import { OfficeCharacter } from './office-character';
+import { OfficeControls } from './office-controls';
+import { OfficeFurniture } from './office-furniture';
 import { OfficeMap } from './office-map';
 import { OfficePresence } from './office-presence';
-import { Player } from './player';
-import { RemotePlayer } from './remote-player';
 
 type OfficeSceneProps = {
   room: OfficeRoom;
@@ -18,26 +17,18 @@ type OfficeSceneProps = {
   onChangeName: () => void;
 };
 
+// Draws the room's state; the server simulates players and furniture.
 export default function OfficeScene({ room, name, onChangeName }: OfficeSceneProps) {
-  // Handles of the furniture in the player's hold zone, refreshed every physics step.
-  const holdableRef = useRef(new Set<number>());
-  // Ids of the furniture simulated by another client.
-  const remoteIdsRef = useRef(new Set<number>());
-  const remotePlayers = useRemotePlayers(room);
+  const aimYawRef = useRef(0);
+  const players = useRoomEntries(room, 'players');
+  const furniture = useRoomEntries(room, 'furniture');
 
   return (
     <>
       <Canvas
         shadows="percentage"
         dpr={[1, 2]}
-        camera={{
-          fov: 50,
-          position: [
-            CHARACTER_SPAWN.x + CAMERA_OFFSET.x,
-            CHARACTER_SPAWN.y + CAMERA_OFFSET.y,
-            CHARACTER_SPAWN.z + CAMERA_OFFSET.z,
-          ],
-        }}
+        camera={{ fov: 50, position: [CAMERA_OFFSET.x, CAMERA_OFFSET.y, CAMERA_OFFSET.z] }}
       >
         <color attach="background" args={['#eef2f6']} />
         <hemisphereLight args={['#ffffff', '#b9c2cc', 1.6]} />
@@ -52,17 +43,21 @@ export default function OfficeScene({ room, name, onChangeName }: OfficeScenePro
           shadow-camera-bottom={-12}
         />
         <Suspense fallback={null}>
-          <Physics gravity={[0, GRAVITY, 0]} updatePriority={-1}>
-            <OfficeMap />
-            <OfficeInterior room={room} holdableRef={holdableRef} remoteIdsRef={remoteIdsRef} />
-            <Player room={room} name={name} holdableRef={holdableRef} remoteIdsRef={remoteIdsRef} />
-            {remotePlayers.map(({ sessionId, player }) => (
-              <RemotePlayer key={sessionId} player={player} />
-            ))}
-          </Physics>
+          <OfficeMap />
+          {furniture.map(({ key, value }) => (
+            <OfficeFurniture key={key} id={Number(key)} furniture={value} room={room} />
+          ))}
+          {players.map(({ key, value }) => (
+            <OfficeCharacter
+              key={key}
+              player={value}
+              aimYawRef={key === room.sessionId ? aimYawRef : undefined}
+            />
+          ))}
+          <OfficeControls room={room} aimYawRef={aimYawRef} />
         </Suspense>
       </Canvas>
-      <OfficePresence name={name} onlineCount={remotePlayers.length + 1} onChangeName={onChangeName} />
+      <OfficePresence name={name} onlineCount={players.length} onChangeName={onChangeName} />
     </>
   );
 }

@@ -9,9 +9,18 @@ const isTypingTarget = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
-// Keys held down, kept in a ref so reading it each frame does not re-render.
-export function usePressedKeys() {
+// `pressedCode`: the key just pressed, not set on release, blur or key repeat.
+type OnPressedKeysChange = (pressedKeys: ReadonlySet<string>, pressedCode?: string) => void;
+
+// Keys held down, kept in a ref so reading it each frame does not re-render; `onChange` runs on each change
+// (also on window blur, which releases every key).
+export function usePressedKeys(onChange?: OnPressedKeysChange) {
   const pressedKeysRef = useRef(new Set<string>());
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
 
   useEffect(() => {
     const pressedKeys = pressedKeysRef.current;
@@ -19,10 +28,18 @@ export function usePressedKeys() {
       if (isTypingTarget(event.target)) return;
       // Arrow keys and Space would otherwise scroll the page.
       if (PREVENTED_KEY_CODES.has(event.code)) event.preventDefault();
+      if (event.repeat || pressedKeys.has(event.code)) return;
       pressedKeys.add(event.code);
+      onChangeRef.current?.(pressedKeys, event.code);
     };
-    const onKeyUp = (event: KeyboardEvent) => pressedKeys.delete(event.code);
-    const onBlur = () => pressedKeys.clear();
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (!pressedKeys.delete(event.code)) return;
+      onChangeRef.current?.(pressedKeys);
+    };
+    const onBlur = () => {
+      pressedKeys.clear();
+      onChangeRef.current?.(pressedKeys);
+    };
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);

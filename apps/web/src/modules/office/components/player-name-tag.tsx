@@ -3,17 +3,17 @@
 import { Html } from '@react-three/drei';
 import { Typography } from '@/shared/components/typography';
 import { cn } from '@/shared/lib/cn';
-import { CHARACTER_CENTER_HEIGHT, NAME_TAG_HEIGHT } from '../office.constants';
+import { NAME_TAG_HEIGHT } from '../office.constants';
 
 type PlayerNameTagProps = {
   name: string;
   isSelf?: boolean;
 };
 
-// Placed inside a player body, whose origin is the capsule center.
+// Placed inside a character, whose origin is the feet.
 export function PlayerNameTag({ name, isSelf = false }: PlayerNameTagProps) {
   return (
-    <Html position={[0, NAME_TAG_HEIGHT - CHARACTER_CENTER_HEIGHT, 0]} center wrapperClass="pointer-events-none">
+    <Html position={[0, NAME_TAG_HEIGHT, 0]} center wrapperClass="pointer-events-none">
       <Typography
         as="span"
         className={cn(

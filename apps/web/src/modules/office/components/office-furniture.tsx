@@ -2,91 +2,76 @@
 
 import { Html, useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { ConvexHullCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import { MousePointerClickIcon } from 'lucide-react';
-import { useMemo, useRef, type RefObject } from 'react';
-import { Box3, Mesh, type Group } from 'three';
-import { FURNITURE_COLLISION_GROUPS } from '../lib/collision-groups';
-import { getHullPoints } from '../lib/get-hull-points';
-import type { FurnitureUserData } from '../office.types';
+import { useMemo, useRef, useState } from 'react';
+import { Box3, Mesh, Quaternion, Vector3, type Group } from 'three';
 import {
-  FURNITURE_ANGULAR_DAMPING,
+  FOLLOW_SPEED,
   FURNITURE_ICON_GAP,
-  FURNITURE_LINEAR_DAMPING,
-  FurnitureModel,
+  FurnitureModelUrl,
+  MAX_FRAME_DELTA,
+  TELEPORT_DISTANCE,
 } from '../office.constants';
+import type { FurnitureUserData, OfficeFurnitureState, OfficeRoom } from '../office.types';
 
 type OfficeFurnitureProps = {
-  // Index in the layout; the same on every client.
   id: number;
-  model: FurnitureModel;
-  position: [number, number, number];
-  yaw: number;
-  holdableRef: RefObject<Set<number>>;
+  // Live state object, updated by the room.
+  furniture: OfficeFurnitureState;
+  room: OfficeRoom;
 };
 
-export function OfficeFurniture({ id, model, position, yaw, holdableRef }: OfficeFurnitureProps) {
-  const { scene } = useGLTF(model.url);
-  const bodyRef = useRef<RapierRigidBody>(null);
+// A piece of furniture as simulated by the server, eased toward its synced pose. A click icon shows above
+// it while the local player can pick it up.
+export function OfficeFurniture({ id, furniture, room }: OfficeFurnitureProps) {
+  const { scene } = useGLTF(FurnitureModelUrl[furniture.model]);
+  const groupRef = useRef<Group>(null);
   const iconAnchorRef = useRef<Group>(null);
   const iconRef = useRef<HTMLDivElement>(null);
+  const isPlacedRef = useRef(false);
+  const [helpers] = useState(() => ({ target: new Vector3(), targetRotation: new Quaternion() }));
 
-  const { object, hulls, iconHeight, halfDepth } = useMemo(() => {
+  const { object, iconHeight } = useMemo(() => {
     const cloned = scene.clone();
     cloned.traverse((child) => {
       if (!(child instanceof Mesh)) return;
       child.castShadow = true;
       child.receiveShadow = true;
     });
-    const bounds = new Box3().setFromObject(cloned);
-    return {
-      object: cloned,
-      hulls: getHullPoints(cloned),
-      iconHeight: bounds.max.y + FURNITURE_ICON_GAP,
-      halfDepth: Math.max(-bounds.min.z, bounds.max.z),
-    };
+    return { object: cloned, iconHeight: new Box3().setFromObject(cloned).max.y + FURNITURE_ICON_GAP };
   }, [scene]);
 
-  // Kept upright above the furniture (outside the body) so the icon does not tumble with it.
-  useFrame(() => {
-    const body = bodyRef.current;
+  useFrame((_, frameDelta) => {
+    const group = groupRef.current;
+    if (!group) return;
+
+    const { target, targetRotation } = helpers;
+    target.set(furniture.x, furniture.y, furniture.z);
+    targetRotation.set(furniture.qx, furniture.qy, furniture.qz, furniture.qw);
+    if (!isPlacedRef.current || group.position.distanceTo(target) > TELEPORT_DISTANCE) {
+      group.position.copy(target);
+      group.quaternion.copy(targetRotation);
+      isPlacedRef.current = true;
+    } else {
+      const t = Math.min(1, Math.min(frameDelta, MAX_FRAME_DELTA) * FOLLOW_SPEED);
+      group.position.lerp(target, t);
+      group.quaternion.slerp(targetRotation, t);
+    }
+
+    // Kept upright above the furniture (outside its group) so the icon does not tumble with it.
     const anchor = iconAnchorRef.current;
     const icon = iconRef.current;
-    if (!body || !anchor || !icon) return;
-
-    const isHoldable = holdableRef.current.has(body.handle);
+    if (!anchor || !icon) return;
+    const isHoldable = room.state.players.get(room.sessionId)?.holdableIds.includes(id) ?? false;
     icon.hidden = !isHoldable;
-    if (!isHoldable) return;
-    const { x, y, z } = body.translation();
-    anchor.position.set(x, y + iconHeight, z);
+    if (isHoldable) anchor.position.set(group.position.x, group.position.y + iconHeight, group.position.z);
   });
 
-  // One convex hull per mesh (chair: seat, backrest, base; table: top, each leg), sharing the model's
-  // mass. Explicit colliders: `<RigidBody mass>` is not applied to `colliders="hull"`.
-  // CCD keeps thrown furniture out of thin walls.
   return (
     <>
-      <RigidBody
-        ref={bodyRef}
-        type="dynamic"
-        colliders={false}
-        linearDamping={FURNITURE_LINEAR_DAMPING}
-        angularDamping={FURNITURE_ANGULAR_DAMPING}
-        ccd
-        userData={{ id, halfDepth } satisfies FurnitureUserData}
-        position={position}
-        rotation={[0, yaw, 0]}
-      >
+      <group ref={groupRef} userData={{ furnitureId: id } satisfies FurnitureUserData}>
         <primitive object={object} />
-        {hulls.map((points, index) => (
-          <ConvexHullCollider
-            key={index}
-            args={[points]}
-            mass={model.mass / hulls.length}
-            collisionGroups={FURNITURE_COLLISION_GROUPS}
-          />
-        ))}
-      </RigidBody>
+      </group>
       <group ref={iconAnchorRef}>
         <Html center wrapperClass="pointer-events-none">
           <div ref={iconRef} hidden className="rounded-full bg-white p-1.5 text-amber-500 shadow-md">
@@ -98,4 +83,4 @@ export function OfficeFurniture({ id, model, position, yaw, holdableRef }: Offic
   );
 }
 
-Object.values(FurnitureModel).forEach(({ url }) => useGLTF.preload(url));
+Object.values(FurnitureModelUrl).forEach((url) => useGLTF.preload(url));
