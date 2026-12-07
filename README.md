@@ -24,8 +24,10 @@ Monorepo Next.js + NestJS (pnpm workspaces + Turborepo), TypeScript.
 │   │       ├── app/(main)/      # routes rendered inside the sidebar layout
 │   │       ├── modules/<tool>/  # one folder per tool, exposed through index.ts
 │   │       └── shared/          # app-sidebar, typography, page-header, lib/cn
-│   └── api/                 # NestJS, http://localhost:3001/rest
-│       └── src/modules/     # <module>/<module>.{module,controller,service,repository}.ts
+│   ├── api/                 # NestJS, http://localhost:3001/rest
+│   │   └── src/modules/     # <module>/<module>.{module,controller,service,repository}.ts
+│   └── realtime/            # Colyseus (multiplayer rooms), http://localhost:2567
+│       └── src/modules/     # <module>/<module>.{room,state,schemas}.ts
 ├── packages/
 │   ├── constants/           # @lime/constants: shared constants, error codes
 │   ├── eslint-config/       # @lime/eslint-config
@@ -59,7 +61,7 @@ Requires Node >= 22 (`.nvmrc`) and pnpm 10.
 
 ```bash
 pnpm install
-pnpm dev        # web (http://localhost:3000) + api (http://localhost:3001/rest)
+pnpm dev        # web (http://localhost:3000) + api (http://localhost:3001/rest) + realtime (http://localhost:2567)
 pnpm build
 pnpm lint
 pnpm typecheck
@@ -68,9 +70,10 @@ pnpm test
 
 - The api listens on `PORT` (default `3001`) with the `/rest` prefix, e.g. `GET /rest/health`.
 - The web app reaches the api through the `/rest/core/:path*` rewrite in `apps/web/next.config.ts` (`API_URL`).
-- Env: copy `apps/api/.env.example` → `apps/api/.env`, `apps/web/.env.example` → `apps/web/.env.local`.
+- The realtime server listens on `PORT` (default `2567`); the web app connects to it with `@colyseus/sdk` (`NEXT_PUBLIC_REALTIME_URL`).
+- Env: copy `apps/api/.env.example` → `apps/api/.env`, `apps/realtime/.env.example` → `apps/realtime/.env`, `apps/web/.env.example` → `apps/web/.env.local`.
 
 ## Shared packages
 
-- `@lime/constants`: constants, error codes (`ErrorCode`)
+- `@lime/constants`: constants, error codes (`ErrorCode`), realtime room / message names shared by web and realtime (`OfficeMessage`)
 - `@lime/eslint-config`, `@lime/tsconfig`: lint / tsconfig presets
