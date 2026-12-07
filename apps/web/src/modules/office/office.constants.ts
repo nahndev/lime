@@ -8,7 +8,8 @@ export const CHARACTER_MASS = 60;
 export const CHARACTER_TURN_SPEED = 12;
 export const CHARACTER_RADIUS = 0.25;
 export const CHARACTER_HALF_HEIGHT = 0.32;
-export const CHARACTER_SPAWN = { x: 0, y: 1, z: 0 } as const;
+// `Nhan (bạn)` on the floor plan, next to the cafe counter.
+export const CHARACTER_SPAWN = { x: -4.4, y: 1, z: 1.85 } as const;
 
 export const CHARACTER_MODEL_URL = "/models/chibi.glb";
 // The model is ~1.75 m tall; scaled to the capsule height (~1.14 m).
@@ -41,17 +42,35 @@ export const CharacterAnimation = {
 export type CharacterAnimation =
   (typeof CharacterAnimation)[keyof typeof CharacterAnimation];
 
-export const CHAIR_MODEL_URL = "/models/chair.glb";
-export const CHAIR_PART_MASS = 3;
-export const CHAIR_LINEAR_DAMPING = 0.5;
-export const CHAIR_ANGULAR_DAMPING = 0.8;
-// Origin at the floor, facing +Z; yaw in radians.
-export const CHAIR_SPAWNS = [
-  { position: [1.5, 0, -0.5], yaw: Math.PI },
-  { position: [2.6, 0, -2.2], yaw: -Math.PI / 2 },
-  { position: [-1.8, 0, -1.6], yaw: Math.PI / 4 },
-  { position: [-2.4, 0, 1.2], yaw: Math.PI / 2 },
+// Models have their origin on the floor and face +Z; mass in kg.
+export const FurnitureModel = {
+  CHAIR: { url: "/models/chair.glb", mass: 15 },
+  TABLE: { url: "/models/table.glb", mass: 90 },
+  SMALL_TABLE: { url: "/models/small-table.glb", mass: 22 },
+  CAFE_COUNTER: { url: "/models/cafe-counter.glb", mass: 250 },
+} as const;
+
+export type FurnitureModel = (typeof FurnitureModel)[keyof typeof FurnitureModel];
+
+// The player cannot lift more than its own weight; heavier furniture can only be pushed.
+export const MAX_HOLD_MASS = CHARACTER_MASS;
+export const FURNITURE_LINEAR_DAMPING = 0.5;
+export const FURNITURE_ANGULAR_DAMPING = 0.8;
+
+// Floor plan `changelogs/0.1.0/assets/add-table-and-interior-layout.png`, in metres:
+// x along the facade (axes D, E, F at -2.68, 2.3, 7.3), z towards the facade.
+// `Bàn 4` / `Bàn 2` sit 0.2 m left of the plan to clear the open door leaf (`Tuong_7`).
+export const TABLE_LAYOUT = [
+  { name: "Bàn 3", position: [-1.38, -2.22], chairOffsets: [-1.2, 0, 1.2] },
+  { name: "Bàn 4", position: [2.6, -2.22], chairOffsets: [-1.2, 0, 1.2] },
+  { name: "Bàn 1", position: [-1.38, 0.7], chairOffsets: [-1.35, -0.45, 0.45, 1.35] },
+  { name: "Bàn 2", position: [2.6, 0.7], chairOffsets: [-1.2, 0, 1.2] },
 ] as const;
+// Chairs of rows A (back) and B (front), from the table's center.
+export const TABLE_CHAIR_DISTANCE = 0.95;
+export const SMALL_TABLE_POSITION = [7.69, -0.47] as const;
+export const SMALL_TABLE_CHAIR_DISTANCE = 0.6;
+export const CAFE_COUNTER_POSITION = [-5.73, 1.29] as const;
 
 // Velocity given to a thrown chair.
 export const CHAIR_THROW_SPEED = 5;
@@ -67,8 +86,8 @@ export const HoldZoneColor = {
   ACTIVE: "#f59e0b",
 } as const;
 
-// Click icon above a holdable chair's origin.
-export const CHAIR_CLICK_ICON_HEIGHT = 0.95;
+// Gap between a holdable furniture's top and its click icon.
+export const FURNITURE_ICON_GAP = 0.25;
 // Held chair's origin above the player's feet: carried over the head, clear of the capsule.
 export const CHAIR_HOLD_HEIGHT = 1.25;
 export const CHAIR_HOLD_FOLLOW_SPEED = 15;

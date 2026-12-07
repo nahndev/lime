@@ -117,6 +117,7 @@ export function Player({ holdableRef }: PlayerProps) {
       colliders={false}
       enabledRotations={[false, false, false]}
       canSleep={false}
+      ccd
       position={[CHARACTER_SPAWN.x, CHARACTER_SPAWN.y, CHARACTER_SPAWN.z]}
     >
       <CapsuleCollider

@@ -2,7 +2,7 @@
 
 import { useAfterPhysicsStep, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import { useState, type RefObject } from 'react';
-import { HOLD_ZONE_HALF_HEIGHT, HOLD_ZONE_RADIUS } from '../office.constants';
+import { HOLD_ZONE_HALF_HEIGHT, HOLD_ZONE_RADIUS, MAX_HOLD_MASS } from '../office.constants';
 
 const IDENTITY_ROTATION = { x: 0, y: 0, z: 0, w: 1 };
 
@@ -13,7 +13,8 @@ type UseHoldZoneOptions = {
   holdableRef: RefObject<Set<number>>;
 };
 
-// After each physics step, fills `holdableRef` with the handles of dynamic bodies touching the hold zone.
+// After each physics step, fills `holdableRef` with the handles of dynamic bodies touching the hold zone
+// that are light enough (`MAX_HOLD_MASS`) to hold.
 export function useHoldZone({ playerBodyRef, feetOffset, holdableRef }: UseHoldZoneOptions) {
   const { rapier, world } = useRapier();
   const [zoneShape] = useState(() => new rapier.Cylinder(HOLD_ZONE_HALF_HEIGHT, HOLD_ZONE_RADIUS));
@@ -31,7 +32,7 @@ export function useHoldZone({ playerBodyRef, feetOffset, holdableRef }: UseHoldZ
       zoneShape,
       (collider) => {
         const body = collider.parent();
-        if (body?.isDynamic()) holdable.add(body.handle);
+        if (body?.isDynamic() && body.mass() <= MAX_HOLD_MASS) holdable.add(body.handle);
         return true;
       },
       undefined,

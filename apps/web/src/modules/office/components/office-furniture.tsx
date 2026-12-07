@@ -5,38 +5,44 @@ import { useFrame } from '@react-three/fiber';
 import { RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import { MousePointerClickIcon } from 'lucide-react';
 import { useMemo, useRef, type RefObject } from 'react';
-import { Mesh, type Group } from 'three';
+import { Box3, Mesh, type Group } from 'three';
 import {
-  CHAIR_ANGULAR_DAMPING,
-  CHAIR_CLICK_ICON_HEIGHT,
-  CHAIR_LINEAR_DAMPING,
-  CHAIR_PART_MASS,
-  CHAIR_MODEL_URL,
+  FURNITURE_ANGULAR_DAMPING,
+  FURNITURE_ICON_GAP,
+  FURNITURE_LINEAR_DAMPING,
+  FurnitureModel,
 } from '../office.constants';
 
-type OfficeChairProps = {
-  position: readonly [number, number, number];
+type OfficeFurnitureProps = {
+  model: FurnitureModel;
+  position: [number, number, number];
   yaw: number;
   holdableRef: RefObject<Set<number>>;
 };
 
-export function OfficeChair({ position, yaw, holdableRef }: OfficeChairProps) {
-  const { scene } = useGLTF(CHAIR_MODEL_URL);
+export function OfficeFurniture({ model, position, yaw, holdableRef }: OfficeFurnitureProps) {
+  const { scene } = useGLTF(model.url);
   const bodyRef = useRef<RapierRigidBody>(null);
   const iconAnchorRef = useRef<Group>(null);
   const iconRef = useRef<HTMLDivElement>(null);
 
-  const model = useMemo(() => {
+  const { object, meshCount, iconHeight } = useMemo(() => {
     const cloned = scene.clone();
-    cloned.traverse((object) => {
-      if (!(object instanceof Mesh)) return;
-      object.castShadow = true;
-      object.receiveShadow = true;
+    let count = 0;
+    cloned.traverse((child) => {
+      if (!(child instanceof Mesh)) return;
+      child.castShadow = true;
+      child.receiveShadow = true;
+      count += 1;
     });
-    return cloned;
+    return {
+      object: cloned,
+      meshCount: count,
+      iconHeight: new Box3().setFromObject(cloned).max.y + FURNITURE_ICON_GAP,
+    };
   }, [scene]);
 
-  // Kept upright above the chair (outside the body) so the icon does not tumble with it.
+  // Kept upright above the furniture (outside the body) so the icon does not tumble with it.
   useFrame(() => {
     const body = bodyRef.current;
     const anchor = iconAnchorRef.current;
@@ -47,24 +53,25 @@ export function OfficeChair({ position, yaw, holdableRef }: OfficeChairProps) {
     icon.hidden = !isHoldable;
     if (!isHoldable) return;
     const { x, y, z } = body.translation();
-    anchor.position.set(x, y + CHAIR_CLICK_ICON_HEIGHT, z);
+    anchor.position.set(x, y + iconHeight, z);
   });
 
-  // One convex hull (and CHAIR_PART_MASS) per mesh: seat, backrest, base. CCD keeps a thrown chair out of thin walls.
+  // One convex hull per mesh (chair: seat, backrest, base; table: top, each leg), sharing the model's
+  // mass. CCD keeps thrown furniture out of thin walls.
   return (
     <>
       <RigidBody
         ref={bodyRef}
         type="dynamic"
         colliders="hull"
-        mass={CHAIR_PART_MASS}
-        linearDamping={CHAIR_LINEAR_DAMPING}
-        angularDamping={CHAIR_ANGULAR_DAMPING}
+        mass={model.mass / meshCount}
+        linearDamping={FURNITURE_LINEAR_DAMPING}
+        angularDamping={FURNITURE_ANGULAR_DAMPING}
         ccd
-        position={[...position]}
+        position={position}
         rotation={[0, yaw, 0]}
       >
-        <primitive object={model} />
+        <primitive object={object} />
       </RigidBody>
       <group ref={iconAnchorRef}>
         <Html center wrapperClass="pointer-events-none">
@@ -77,4 +84,4 @@ export function OfficeChair({ position, yaw, holdableRef }: OfficeChairProps) {
   );
 }
 
-useGLTF.preload(CHAIR_MODEL_URL);
+Object.values(FurnitureModel).forEach(({ url }) => useGLTF.preload(url));

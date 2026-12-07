@@ -4,7 +4,7 @@ import { Canvas } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { Suspense, useRef } from 'react';
 import { CAMERA_OFFSET, CHARACTER_SPAWN, GRAVITY } from '../office.constants';
-import { OfficeChairs } from './office-chairs';
+import { OfficeInterior } from './office-interior';
 import { OfficeMap } from './office-map';
 import { Player } from './player';
 
@@ -40,7 +40,7 @@ export default function OfficeScene() {
       <Suspense fallback={null}>
         <Physics gravity={[0, GRAVITY, 0]} updatePriority={-1}>
           <OfficeMap />
-          <OfficeChairs holdableRef={holdableRef} />
+          <OfficeInterior holdableRef={holdableRef} />
           <Player holdableRef={holdableRef} />
         </Physics>
       </Suspense>
