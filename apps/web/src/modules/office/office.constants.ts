@@ -27,6 +27,24 @@ export const CharacterAnimation = {
 export type CharacterAnimation =
   (typeof CharacterAnimation)[keyof typeof CharacterAnimation];
 
+export const CHAIR_MODEL_URL = "/models/chair.glb";
+export const CHAIR_PART_MASS = 3;
+export const CHAIR_LINEAR_DAMPING = 0.5;
+export const CHAIR_ANGULAR_DAMPING = 0.8;
+// Origin at the floor, facing +Z; yaw in radians.
+export const CHAIR_SPAWNS = [
+  { position: [1.5, 0, -0.5], yaw: Math.PI },
+  { position: [2.6, 0, -2.2], yaw: -Math.PI / 2 },
+  { position: [-1.8, 0, -1.6], yaw: Math.PI / 4 },
+  { position: [-2.4, 0, 1.2], yaw: Math.PI / 2 },
+] as const;
+
+// Velocity change given to a chair the player walks into.
+export const CHAIR_THROW_SPEED = 5;
+export const CHAIR_THROW_LIFT = 3;
+export const CHAIR_THROW_SPIN = 4;
+export const CHAIR_THROW_COOLDOWN = 0.5;
+
 export const CONTROLLER_OFFSET = 0.01;
 export const CONTROLLER_SNAP_DISTANCE = 0.2;
 export const CONTROLLER_STEP_HEIGHT = 0.15;

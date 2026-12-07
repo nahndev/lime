@@ -13,9 +13,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Vector3, type Group } from 'three';
 import { usePressedKeys } from '../hooks/use-pressed-keys';
 import { getMoveDirection } from '../lib/get-move-direction';
+import { getThrowVelocity } from '../lib/get-throw-velocity';
 import {
   CAMERA_FOLLOW_SPEED,
   CAMERA_OFFSET,
+  CHAIR_THROW_COOLDOWN,
   CHARACTER_HALF_HEIGHT,
   CHARACTER_RADIUS,
   CHARACTER_SPAWN,
@@ -49,6 +51,8 @@ export function Player() {
   const [cameraTarget] = useState(() => new Vector3());
   const [cameraGoal] = useState(() => new Vector3());
   const controllerRef = useRef<CharacterController>(null);
+  const physicsTimeRef = useRef(0);
+  const lastThrowTimesRef = useRef(new Map<number, number>());
 
   useEffect(() => {
     const controller = world.createCharacterController(CONTROLLER_OFFSET);
@@ -68,6 +72,7 @@ export function Player() {
     const controller = controllerRef.current;
     if (!body || !collider || !controller) return;
 
+    physicsTimeRef.current += timestep;
     const direction = getMoveDirection(pressedKeysRef.current);
     verticalVelocityRef.current =
       (controller.computedGrounded() ? 0 : verticalVelocityRef.current) + GRAVITY * timestep;
@@ -76,6 +81,21 @@ export function Player() {
       y: verticalVelocityRef.current * timestep,
       z: direction.z * CHARACTER_SPEED * timestep,
     });
+    if (direction.x !== 0 || direction.z !== 0) {
+      for (let index = 0; index < controller.numComputedCollisions(); index++) {
+        const hitBody = controller.computedCollision(index)?.collider?.parent();
+        if (!hitBody?.isDynamic()) continue;
+
+        const lastThrowTime = lastThrowTimesRef.current.get(hitBody.handle) ?? -Infinity;
+        if (physicsTimeRef.current - lastThrowTime < CHAIR_THROW_COOLDOWN) continue;
+
+        const { linear, angular } = getThrowVelocity(direction);
+        hitBody.setLinvel(linear, true);
+        hitBody.setAngvel(angular, true);
+        lastThrowTimesRef.current.set(hitBody.handle, physicsTimeRef.current);
+      }
+    }
+
     const movement = controller.computedMovement();
     const position = body.translation();
     body.setNextKinematicTranslation({

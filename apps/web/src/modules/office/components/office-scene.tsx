@@ -4,6 +4,7 @@ import { Canvas } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { Suspense } from 'react';
 import { CAMERA_OFFSET, CHARACTER_SPAWN, GRAVITY } from '../office.constants';
+import { OfficeChairs } from './office-chairs';
 import { OfficeMap } from './office-map';
 import { Player } from './player';
 
@@ -36,6 +37,7 @@ export default function OfficeScene() {
       <Suspense fallback={null}>
         <Physics gravity={[0, GRAVITY, 0]} updatePriority={-1}>
           <OfficeMap />
+          <OfficeChairs />
           <Player />
         </Physics>
       </Suspense>
