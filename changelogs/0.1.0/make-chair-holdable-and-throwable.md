@@ -27,3 +27,7 @@
 - [x] Collision groups (`CollisionGroup`): the player's capsule is only in `PLAYER`; a held chair's colliders switch to `HELD` (collides with nothing) and get their groups back when thrown, so the carried chair never pushes the player.
 - [x] Page hint updated (mouse aim, click to hold / throw).
 - [x] Known limit: a held chair is kinematic, so it can pass into walls while carried; it collides again once thrown.
+- [x] Fix: picking up / throwing an object shoved the furniture it touched very fast.
+  - Cause 1: `HELD = interactionGroups(HELD, HELD)` did not "collide with nothing": the other colliders had the default groups (every membership / filter bit, `HELD` included), so the carried kinematic body (infinite mass) still hit every furniture and wall while rising to the head.
+  - Cause 2: on throw the original groups came back at once, so if the object was inside another one, Rapier pushed both apart at high speed.
+  - Groups are now explicit (`lib/collision-groups.ts`): map `MAP`, furniture `FURNITURE`, player `PLAYER`; a held object has an empty filter (collides with nothing); a thrown one uses `THROWN_COLLISION_GROUPS` (collides only with the map) until no furniture / player overlaps it, checked every physics step with `world.intersectionsWithShape`, then gets `FURNITURE` back.
