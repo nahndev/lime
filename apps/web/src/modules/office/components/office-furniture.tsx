@@ -17,13 +17,15 @@ import {
 } from '../office.constants';
 
 type OfficeFurnitureProps = {
+  // Index in the layout; the same on every client.
+  id: number;
   model: FurnitureModel;
   position: [number, number, number];
   yaw: number;
   holdableRef: RefObject<Set<number>>;
 };
 
-export function OfficeFurniture({ model, position, yaw, holdableRef }: OfficeFurnitureProps) {
+export function OfficeFurniture({ id, model, position, yaw, holdableRef }: OfficeFurnitureProps) {
   const { scene } = useGLTF(model.url);
   const bodyRef = useRef<RapierRigidBody>(null);
   const iconAnchorRef = useRef<Group>(null);
@@ -71,7 +73,7 @@ export function OfficeFurniture({ model, position, yaw, holdableRef }: OfficeFur
         linearDamping={FURNITURE_LINEAR_DAMPING}
         angularDamping={FURNITURE_ANGULAR_DAMPING}
         ccd
-        userData={{ halfDepth } satisfies FurnitureUserData}
+        userData={{ id, halfDepth } satisfies FurnitureUserData}
         position={position}
         rotation={[0, yaw, 0]}
       >

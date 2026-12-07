@@ -1,26 +1,18 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Typography } from '@/shared/components/typography';
+import { OfficeNotice } from './office-notice';
 
-function OfficeLoading() {
-  return (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <Typography variant="muted">Loading office…</Typography>
-    </div>
-  );
-}
-
-// Client only: three.js, Rapier (WASM) and the GLB load after the page shell.
-const OfficeScene = dynamic(() => import('./office-scene'), {
+// Client only: the profile lives in localStorage; three.js, Rapier (WASM) and the GLB load after the page shell.
+const OfficeSession = dynamic(() => import('./office-session'), {
   ssr: false,
-  loading: OfficeLoading,
+  loading: () => <OfficeNotice message="Loading office…" />,
 });
 
 export function OfficeCanvas() {
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden rounded-lg border border-neutral-200">
-      <OfficeScene />
+      <OfficeSession />
     </div>
   );
 }

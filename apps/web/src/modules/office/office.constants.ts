@@ -13,8 +13,12 @@ export const CHARACTER_MASS = 60;
 export const CHARACTER_TURN_SPEED = 12;
 export const CHARACTER_RADIUS = 0.25;
 export const CHARACTER_HALF_HEIGHT = 0.32;
+// Capsule center above the feet.
+export const CHARACTER_CENTER_HEIGHT = CHARACTER_HALF_HEIGHT + CHARACTER_RADIUS;
 // `Nhan (bạn)` on the floor plan, next to the cafe counter.
 export const CHARACTER_SPAWN = { x: -4.4, y: 1, z: 1.85 } as const;
+// Players spawn at a random point this far (m) around CHARACTER_SPAWN, so they do not overlap.
+export const CHARACTER_SPAWN_SPREAD = 1;
 
 export const CHARACTER_MODEL_URL = "/models/chibi.glb";
 // The model is ~1.75 m tall; scaled to the capsule height (~1.14 m).
@@ -112,6 +116,9 @@ export const THROW_WINDUP_TIME = 0.2;
 export const POINTER_RAY_LENGTH = 100;
 export const AIM_MIN_DISTANCE = 0.2;
 
+// Name above the character, from the feet.
+export const NAME_TAG_HEIGHT = 1.35;
+
 export const CAMERA_OFFSET = { x: 0, y: 6, z: 7 } as const;
 export const CAMERA_FOLLOW_SPEED = 5;
 
@@ -124,6 +131,7 @@ export const CollisionGroup = {
   HELD: 1,
   MAP: 2,
   FURNITURE: 3,
+  REMOTE_PLAYER: 4,
 } as const;
 
 export type CollisionGroup =
@@ -137,3 +145,28 @@ export const MoveKey = {
 } as const;
 
 export type MoveKey = keyof typeof MoveKey;
+
+export const PROFILE_STORAGE_KEY = 'lime.office.profile';
+
+export const OfficeConnectionStatus = {
+  CONNECTING: 'connecting',
+  CONNECTED: 'connected',
+  FAILED: 'failed',
+  REPLACED: 'replaced',
+} as const;
+
+export type OfficeConnectionStatus =
+  (typeof OfficeConnectionStatus)[keyof typeof OfficeConnectionStatus];
+
+// Seconds between two state messages (own player, owned furniture).
+export const SYNC_INTERVAL = 0.05;
+// Remote players and furniture ease toward their synced pose; farther than this (m), they jump to it.
+export const REMOTE_FOLLOW_SPEED = 12;
+export const REMOTE_TELEPORT_DISTANCE = 2;
+// Free furniture moving faster than this (m/s) in the local simulation is claimed, to become its source.
+export const FURNITURE_CLAIM_MIN_SPEED = 0.3;
+// Owned furniture slower than FURNITURE_REST_SPEED (m/s, rad/s) for FURNITURE_REST_TIME (s) is released.
+export const FURNITURE_REST_SPEED = 0.05;
+export const FURNITURE_REST_TIME = 0.5;
+// A claim / release not reflected in the state yet is sent again after this (s).
+export const FURNITURE_REQUEST_RETRY = 0.5;

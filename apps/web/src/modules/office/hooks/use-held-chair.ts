@@ -7,8 +7,10 @@ import { Euler, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
 import {
   FURNITURE_COLLISION_GROUPS,
   HELD_COLLISION_GROUPS,
+  setCollisionGroups,
   THROWN_COLLISION_GROUPS,
 } from '../lib/collision-groups';
+import { getFurnitureId } from '../lib/get-furniture-id';
 import { getHoldTarget, HoldPose } from '../lib/get-hold-target';
 import { getThrowVelocity } from '../lib/get-throw-velocity';
 import {
@@ -18,18 +20,14 @@ import {
 } from '../office.constants';
 import type { FurnitureUserData } from '../office.types';
 
-const setCollisionGroups = (body: RapierRigidBody, groups: number) => {
-  for (let index = 0; index < body.numColliders(); index++) {
-    body.collider(index).setCollisionGroups(groups);
-  }
-};
-
 type UseHeldChairOptions = {
   playerBodyRef: RefObject<RapierRigidBody | null>;
   // Feet height below the player body's origin.
   feetOffset: number;
   aimYawRef: RefObject<number>;
   holdableRef: RefObject<Set<number>>;
+  // Furniture simulated by another client (see `useFurnitureSync`).
+  remoteIdsRef: RefObject<Set<number>>;
 };
 
 const getHalfDepth = (body: RapierRigidBody) =>
@@ -42,6 +40,7 @@ export function useHeldChair({
   feetOffset,
   aimYawRef,
   holdableRef,
+  remoteIdsRef,
 }: UseHeldChairOptions) {
   const { rapier, world } = useRapier();
   const { camera, gl } = useThree();
@@ -173,6 +172,14 @@ export function useHeldChair({
     const held = heldBodyRef.current;
     const player = playerBodyRef.current;
     if (!held || !player) return;
+
+    // Another player got it first: it now follows their pose.
+    const heldId = getFurnitureId(held);
+    if (heldId !== undefined && remoteIdsRef.current.has(heldId)) {
+      heldBodyRef.current = null;
+      windupStartRef.current = null;
+      return;
+    }
 
     const windupStart = windupStartRef.current;
     if (windupStart !== null && physicsTimeRef.current - windupStart >= THROW_WINDUP_TIME) {
