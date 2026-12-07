@@ -12,6 +12,7 @@ import { useRef, useState, type RefObject } from 'react';
 import { Plane, Vector3, type Group } from 'three';
 import { useHeldChair } from '../hooks/use-held-chair';
 import { useHoldZone } from '../hooks/use-hold-zone';
+import { useJump } from '../hooks/use-jump';
 import { usePressedKeys } from '../hooks/use-pressed-keys';
 import { getMoveDirection } from '../lib/get-move-direction';
 import {
@@ -56,6 +57,11 @@ export function Player({ holdableRef }: PlayerProps) {
     feetOffset: CAPSULE_CENTER_HEIGHT,
     aimYawRef,
     holdableRef,
+  });
+  const isJumpingRef = useJump({
+    playerBodyRef: bodyRef,
+    pressedKeysRef,
+    feetOffset: CAPSULE_CENTER_HEIGHT,
   });
 
   // Rapier resolves gravity and contacts (pushing chairs); only the horizontal velocity is driven.
@@ -120,7 +126,7 @@ export function Player({ holdableRef }: PlayerProps) {
         collisionGroups={PLAYER_COLLISION_GROUPS}
       />
       <group ref={modelRef} position={[0, -CAPSULE_CENTER_HEIGHT, 0]}>
-        <ChibiCharacter isMovingRef={isMovingRef} />
+        <ChibiCharacter isMovingRef={isMovingRef} isJumpingRef={isJumpingRef} />
       </group>
       <group position-y={-CAPSULE_CENTER_HEIGHT}>
         <HoldZone holdableRef={holdableRef} />

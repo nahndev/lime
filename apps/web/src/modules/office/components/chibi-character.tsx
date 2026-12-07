@@ -3,10 +3,11 @@
 import { useAnimations, useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { Mesh, type Group } from "three";
+import { LoopOnce, Mesh, type Group } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import {
   CHARACTER_ANIMATION_FADE,
+  CHARACTER_JUMP_TAKEOFF_TIME,
   CHARACTER_MODEL_SCALE,
   CHARACTER_MODEL_URL,
   CHARACTER_WALK_TIME_SCALE,
@@ -15,10 +16,19 @@ import {
 
 type ChibiCharacterProps = {
   isMovingRef: RefObject<boolean>;
+  isJumpingRef: RefObject<boolean>;
+};
+
+const getAnimation = (isJumping: boolean, isMoving: boolean) => {
+  if (isJumping) return CharacterAnimation.JUMP;
+  return isMoving ? CharacterAnimation.WALK : CharacterAnimation.IDLE;
 };
 
 // Origin at the feet, facing +Z.
-export function ChibiCharacter({ isMovingRef }: ChibiCharacterProps) {
+export function ChibiCharacter({
+  isMovingRef,
+  isJumpingRef,
+}: ChibiCharacterProps) {
   const { scene, animations } = useGLTF(CHARACTER_MODEL_URL);
   const groupRef = useRef<Group>(null);
   const currentAnimationRef = useRef<CharacterAnimation | null>(null);
@@ -35,6 +45,11 @@ export function ChibiCharacter({ isMovingRef }: ChibiCharacterProps) {
   const { actions } = useAnimations(animations, groupRef);
 
   useEffect(() => {
+    const jumpAction = actions[CharacterAnimation.JUMP];
+    if (jumpAction) {
+      jumpAction.setLoop(LoopOnce, 1);
+      jumpAction.clampWhenFinished = true;
+    }
     currentAnimationRef.current = null;
     return () => {
       Object.values(actions).forEach((action) => action?.stop());
@@ -42,9 +57,7 @@ export function ChibiCharacter({ isMovingRef }: ChibiCharacterProps) {
   }, [actions]);
 
   useFrame(() => {
-    const next = isMovingRef.current
-      ? CharacterAnimation.WALK
-      : CharacterAnimation.IDLE;
+    const next = getAnimation(isJumpingRef.current, isMovingRef.current);
     const current = currentAnimationRef.current;
     if (next === current) return;
 
@@ -52,7 +65,11 @@ export function ChibiCharacter({ isMovingRef }: ChibiCharacterProps) {
     if (!nextAction) return;
     nextAction.timeScale =
       next === CharacterAnimation.WALK ? CHARACTER_WALK_TIME_SCALE : 1;
-    nextAction.reset().fadeIn(CHARACTER_ANIMATION_FADE).play();
+    nextAction.reset();
+    if (next === CharacterAnimation.JUMP) {
+      nextAction.time = CHARACTER_JUMP_TAKEOFF_TIME;
+    }
+    nextAction.fadeIn(CHARACTER_ANIMATION_FADE).play();
     if (current) actions[current]?.fadeOut(CHARACTER_ANIMATION_FADE);
     currentAnimationRef.current = next;
   });

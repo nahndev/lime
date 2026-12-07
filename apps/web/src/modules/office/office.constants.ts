@@ -15,6 +15,19 @@ export const CHARACTER_MODEL_URL = "/models/chibi.glb";
 export const CHARACTER_MODEL_SCALE = 0.65;
 export const CHARACTER_ANIMATION_FADE = 0.2;
 export const CHARACTER_WALK_TIME_SCALE = 2;
+// `Jump` clip time where the feet leave the ground (skips the crouch).
+export const CHARACTER_JUMP_TAKEOFF_TIME = 0.3;
+
+export const JUMP_KEY = "Space";
+// Take-off speed (m/s): ~1 m high, enough to land on a chair seat or backrest.
+export const JUMP_SPEED = 4.5;
+// A jump pressed this long (s) before landing still fires.
+export const JUMP_BUFFER = 0.15;
+// Time (s) after take-off before landing is checked, so the jump is not cancelled on the first step.
+export const JUMP_MIN_AIR_TIME = 0.1;
+// Thin disc under the capsule; touching anything but a held chair means grounded.
+export const GROUND_CHECK_RADIUS = 0.2;
+export const GROUND_CHECK_HALF_HEIGHT = 0.05;
 
 // Clip names in `chibi.glb`.
 export const CharacterAnimation = {

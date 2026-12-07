@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { MoveKey } from '../office.constants';
+import { JUMP_KEY, MoveKey } from '../office.constants';
 
-const MOVE_KEY_CODES = new Set<string>(Object.values(MoveKey).flat());
+const PREVENTED_KEY_CODES = new Set<string>([...Object.values(MoveKey).flat(), JUMP_KEY]);
 
 const isTypingTarget = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -17,8 +17,8 @@ export function usePressedKeys() {
     const pressedKeys = pressedKeysRef.current;
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
-      // Arrow keys would otherwise scroll the page.
-      if (MOVE_KEY_CODES.has(event.code)) event.preventDefault();
+      // Arrow keys and Space would otherwise scroll the page.
+      if (PREVENTED_KEY_CODES.has(event.code)) event.preventDefault();
       pressedKeys.add(event.code);
     };
     const onKeyUp = (event: KeyboardEvent) => pressedKeys.delete(event.code);
