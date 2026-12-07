@@ -8,6 +8,7 @@ import { useMemo, useRef, type RefObject } from 'react';
 import { Box3, Mesh, type Group } from 'three';
 import { FURNITURE_COLLISION_GROUPS } from '../lib/collision-groups';
 import { getHullPoints } from '../lib/get-hull-points';
+import type { FurnitureUserData } from '../office.types';
 import {
   FURNITURE_ANGULAR_DAMPING,
   FURNITURE_ICON_GAP,
@@ -28,17 +29,19 @@ export function OfficeFurniture({ model, position, yaw, holdableRef }: OfficeFur
   const iconAnchorRef = useRef<Group>(null);
   const iconRef = useRef<HTMLDivElement>(null);
 
-  const { object, hulls, iconHeight } = useMemo(() => {
+  const { object, hulls, iconHeight, halfDepth } = useMemo(() => {
     const cloned = scene.clone();
     cloned.traverse((child) => {
       if (!(child instanceof Mesh)) return;
       child.castShadow = true;
       child.receiveShadow = true;
     });
+    const bounds = new Box3().setFromObject(cloned);
     return {
       object: cloned,
       hulls: getHullPoints(cloned),
-      iconHeight: new Box3().setFromObject(cloned).max.y + FURNITURE_ICON_GAP,
+      iconHeight: bounds.max.y + FURNITURE_ICON_GAP,
+      halfDepth: Math.max(-bounds.min.z, bounds.max.z),
     };
   }, [scene]);
 
@@ -68,6 +71,7 @@ export function OfficeFurniture({ model, position, yaw, holdableRef }: OfficeFur
         linearDamping={FURNITURE_LINEAR_DAMPING}
         angularDamping={FURNITURE_ANGULAR_DAMPING}
         ccd
+        userData={{ halfDepth } satisfies FurnitureUserData}
         position={position}
         rotation={[0, yaw, 0]}
       >

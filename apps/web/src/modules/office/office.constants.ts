@@ -55,7 +55,8 @@ export const FurnitureModel = {
   CAFE_COUNTER: { url: "/models/cafe-counter.glb", mass: 250 },
 } as const;
 
-export type FurnitureModel = (typeof FurnitureModel)[keyof typeof FurnitureModel];
+export type FurnitureModel =
+  (typeof FurnitureModel)[keyof typeof FurnitureModel];
 
 // The player cannot lift more than its own weight; heavier furniture can only be pushed.
 export const MAX_HOLD_MASS = CHARACTER_MASS;
@@ -68,7 +69,11 @@ export const FURNITURE_ANGULAR_DAMPING = 0.8;
 export const TABLE_LAYOUT = [
   { name: "Bàn 3", position: [-1.38, -2.22], chairOffsets: [-1.2, 0, 1.2] },
   { name: "Bàn 4", position: [2.6, -2.22], chairOffsets: [-1.2, 0, 1.2] },
-  { name: "Bàn 1", position: [-1.38, 0.7], chairOffsets: [-1.35, -0.45, 0.45, 1.35] },
+  {
+    name: "Bàn 1",
+    position: [-1.38, 0.7],
+    chairOffsets: [-1.35, -0.45, 0.45, 1.35],
+  },
   { name: "Bàn 2", position: [2.6, 0.7], chairOffsets: [-1.2, 0, 1.2] },
 ] as const;
 // Chairs of rows A (back) and B (front), from the table's center.
@@ -96,9 +101,14 @@ export const HoldZoneColor = {
 
 // Gap between a holdable furniture's top and its click icon.
 export const FURNITURE_ICON_GAP = 0.25;
-// Held chair's origin above the player's feet: carried over the head, clear of the capsule.
-export const CHAIR_HOLD_HEIGHT = 1.25;
-export const CHAIR_HOLD_FOLLOW_SPEED = 15;
+// Carried in front: the object's back sits HOLD_GAP beyond the capsule, its bottom HOLD_LIFT above the feet.
+export const HOLD_GAP = 0.15;
+export const HOLD_LIFT = 0.2;
+export const HOLD_FOLLOW_SPEED = 15;
+// A throw first swings the object over the head (bottom THROW_WINDUP_HEIGHT above the feet, clear of the
+// capsule), then releases it after THROW_WINDUP_TIME seconds.
+export const THROW_WINDUP_HEIGHT = 1.25;
+export const THROW_WINDUP_TIME = 0.2;
 export const POINTER_RAY_LENGTH = 100;
 export const AIM_MIN_DISTANCE = 0.2;
 
@@ -116,7 +126,8 @@ export const CollisionGroup = {
   FURNITURE: 3,
 } as const;
 
-export type CollisionGroup = (typeof CollisionGroup)[keyof typeof CollisionGroup];
+export type CollisionGroup =
+  (typeof CollisionGroup)[keyof typeof CollisionGroup];
 
 export const MoveKey = {
   FORWARD: ["KeyW", "ArrowUp"],

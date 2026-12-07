@@ -9,12 +9,14 @@ import {
   HELD_COLLISION_GROUPS,
   THROWN_COLLISION_GROUPS,
 } from '../lib/collision-groups';
+import { getHoldTarget, HoldPose } from '../lib/get-hold-target';
 import { getThrowVelocity } from '../lib/get-throw-velocity';
 import {
-  CHAIR_HOLD_FOLLOW_SPEED,
-  CHAIR_HOLD_HEIGHT,
+  HOLD_FOLLOW_SPEED,
+  THROW_WINDUP_TIME,
   POINTER_RAY_LENGTH,
 } from '../office.constants';
+import type { FurnitureUserData } from '../office.types';
 
 const setCollisionGroups = (body: RapierRigidBody, groups: number) => {
   for (let index = 0; index < body.numColliders(); index++) {
@@ -30,7 +32,11 @@ type UseHeldChairOptions = {
   holdableRef: RefObject<Set<number>>;
 };
 
-// Click a chair in the hold zone to carry it over the head; click again to throw it toward the aim.
+const getHalfDepth = (body: RapierRigidBody) =>
+  (body.userData as Partial<FurnitureUserData> | undefined)?.halfDepth ?? 0;
+
+// Click a holdable object to carry it in front of the player; click again to swing it over the head and
+// throw it toward the aim.
 export function useHeldChair({
   playerBodyRef,
   feetOffset,
@@ -41,6 +47,9 @@ export function useHeldChair({
   const { camera, gl } = useThree();
   const heldBodyRef = useRef<RapierRigidBody | null>(null);
   const thrownBodiesRef = useRef(new Set<RapierRigidBody>());
+  const physicsTimeRef = useRef(0);
+  // Physics time when the throw was clicked; null while just holding.
+  const windupStartRef = useRef<number | null>(null);
   const [helpers] = useState(() => ({
     raycaster: new Raycaster(),
     pointer: new Vector2(),
@@ -51,22 +60,23 @@ export function useHeldChair({
     euler: new Euler(),
   }));
 
+  const throwHeld = (body: RapierRigidBody) => {
+    const yaw = aimYawRef.current;
+    body.setBodyType(rapier.RigidBodyType.Dynamic, true);
+    const { linear, angular } = getThrowVelocity(
+      { x: Math.sin(yaw), z: Math.cos(yaw) },
+      body.mass(),
+    );
+    setCollisionGroups(body, THROWN_COLLISION_GROUPS);
+    thrownBodiesRef.current.add(body);
+    body.setLinvel(linear, true);
+    body.setAngvel(angular, true);
+    heldBodyRef.current = null;
+    windupStartRef.current = null;
+  };
+
   useEffect(() => {
     const canvas = gl.domElement;
-
-    const throwHeld = (body: RapierRigidBody) => {
-      const yaw = aimYawRef.current;
-      body.setBodyType(rapier.RigidBodyType.Dynamic, true);
-      const { linear, angular } = getThrowVelocity(
-        { x: Math.sin(yaw), z: Math.cos(yaw) },
-        body.mass(),
-      );
-      setCollisionGroups(body, THROWN_COLLISION_GROUPS);
-      thrownBodiesRef.current.add(body);
-      body.setLinvel(linear, true);
-      body.setAngvel(angular, true);
-      heldBodyRef.current = null;
-    };
 
     const getNearestHoldable = (player: RapierRigidBody) => {
       const feet = player.translation();
@@ -118,9 +128,8 @@ export function useHeldChair({
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
-      const held = heldBodyRef.current;
-      if (held) throwHeld(held);
-      else holdClicked(event);
+      if (!heldBodyRef.current) holdClicked(event);
+      else if (windupStartRef.current === null) windupStartRef.current = physicsTimeRef.current;
     };
 
     canvas.addEventListener('pointerdown', onPointerDown);
@@ -151,6 +160,8 @@ export function useHeldChair({
   };
 
   useBeforePhysicsStep(({ timestep }) => {
+    physicsTimeRef.current += timestep;
+
     // A thrown object collides with furniture and the player again only once it is clear of them,
     // so Rapier never pushes overlapping bodies apart.
     for (const body of thrownBodiesRef.current) {
@@ -163,11 +174,19 @@ export function useHeldChair({
     const player = playerBodyRef.current;
     if (!held || !player) return;
 
-    const feet = player.translation();
-    const t = Math.min(1, timestep * CHAIR_HOLD_FOLLOW_SPEED);
+    const windupStart = windupStartRef.current;
+    if (windupStart !== null && physicsTimeRef.current - windupStart >= THROW_WINDUP_TIME) {
+      throwHeld(held);
+      return;
+    }
+
+    const center = player.translation();
+    const feet = { x: center.x, y: center.y - feetOffset, z: center.z };
+    const pose = windupStart === null ? HoldPose.FRONT : HoldPose.OVERHEAD;
+    const t = Math.min(1, timestep * HOLD_FOLLOW_SPEED);
     const { position, target, rotation, targetRotation, euler } = helpers;
 
-    target.set(feet.x, feet.y - feetOffset + CHAIR_HOLD_HEIGHT, feet.z);
+    target.copy(getHoldTarget(feet, aimYawRef.current, getHalfDepth(held), pose));
     position.copy(held.translation()).lerp(target, t);
     targetRotation.setFromEuler(euler.set(0, aimYawRef.current, 0));
     rotation.copy(held.rotation()).slerp(targetRotation, t);
