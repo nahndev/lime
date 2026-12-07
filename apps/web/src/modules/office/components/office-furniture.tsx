@@ -2,10 +2,11 @@
 
 import { Html, useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { RigidBody, type RapierRigidBody } from '@react-three/rapier';
+import { ConvexHullCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier';
 import { MousePointerClickIcon } from 'lucide-react';
 import { useMemo, useRef, type RefObject } from 'react';
 import { Box3, Mesh, type Group } from 'three';
+import { getHullPoints } from '../lib/get-hull-points';
 import {
   FURNITURE_ANGULAR_DAMPING,
   FURNITURE_ICON_GAP,
@@ -26,18 +27,16 @@ export function OfficeFurniture({ model, position, yaw, holdableRef }: OfficeFur
   const iconAnchorRef = useRef<Group>(null);
   const iconRef = useRef<HTMLDivElement>(null);
 
-  const { object, meshCount, iconHeight } = useMemo(() => {
+  const { object, hulls, iconHeight } = useMemo(() => {
     const cloned = scene.clone();
-    let count = 0;
     cloned.traverse((child) => {
       if (!(child instanceof Mesh)) return;
       child.castShadow = true;
       child.receiveShadow = true;
-      count += 1;
     });
     return {
       object: cloned,
-      meshCount: count,
+      hulls: getHullPoints(cloned),
       iconHeight: new Box3().setFromObject(cloned).max.y + FURNITURE_ICON_GAP,
     };
   }, [scene]);
@@ -57,14 +56,14 @@ export function OfficeFurniture({ model, position, yaw, holdableRef }: OfficeFur
   });
 
   // One convex hull per mesh (chair: seat, backrest, base; table: top, each leg), sharing the model's
-  // mass. CCD keeps thrown furniture out of thin walls.
+  // mass. Explicit colliders: `<RigidBody mass>` is not applied to `colliders="hull"`.
+  // CCD keeps thrown furniture out of thin walls.
   return (
     <>
       <RigidBody
         ref={bodyRef}
         type="dynamic"
-        colliders="hull"
-        mass={model.mass / meshCount}
+        colliders={false}
         linearDamping={FURNITURE_LINEAR_DAMPING}
         angularDamping={FURNITURE_ANGULAR_DAMPING}
         ccd
@@ -72,6 +71,9 @@ export function OfficeFurniture({ model, position, yaw, holdableRef }: OfficeFur
         rotation={[0, yaw, 0]}
       >
         <primitive object={object} />
+        {hulls.map((points, index) => (
+          <ConvexHullCollider key={index} args={[points]} mass={model.mass / hulls.length} />
+        ))}
       </RigidBody>
       <group ref={iconAnchorRef}>
         <Html center wrapperClass="pointer-events-none">
