@@ -8,9 +8,10 @@ import {
   useBeforePhysicsStep,
   type RapierRigidBody,
 } from '@react-three/rapier';
-import { useRef, useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { Plane, Vector3, type Group } from 'three';
 import { useHeldChair } from '../hooks/use-held-chair';
+import { useHoldZone } from '../hooks/use-hold-zone';
 import { usePressedKeys } from '../hooks/use-pressed-keys';
 import { getMoveDirection } from '../lib/get-move-direction';
 import {
@@ -27,6 +28,7 @@ import {
   MAX_FRAME_DELTA,
 } from '../office.constants';
 import { ChibiCharacter } from './chibi-character';
+import { HoldZone } from './hold-zone';
 
 const CAPSULE_CENTER_HEIGHT = CHARACTER_HALF_HEIGHT + CHARACTER_RADIUS;
 const PLAYER_COLLISION_GROUPS = interactionGroups(CollisionGroup.PLAYER);
@@ -34,7 +36,11 @@ const PLAYER_COLLISION_GROUPS = interactionGroups(CollisionGroup.PLAYER);
 const shortestAngle = (from: number, to: number) =>
   Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
-export function Player() {
+type PlayerProps = {
+  holdableRef: RefObject<Set<number>>;
+};
+
+export function Player({ holdableRef }: PlayerProps) {
   const bodyRef = useRef<RapierRigidBody>(null);
   const modelRef = useRef<Group>(null);
   const isMovingRef = useRef(false);
@@ -44,7 +50,13 @@ export function Player() {
   const [groundPlane] = useState(() => new Plane(new Vector3(0, 1, 0)));
   const [aimPoint] = useState(() => new Vector3());
   const aimYawRef = useRef(Math.PI);
-  useHeldChair({ playerBodyRef: bodyRef, feetOffset: CAPSULE_CENTER_HEIGHT, aimYawRef });
+  useHoldZone({ playerBodyRef: bodyRef, feetOffset: CAPSULE_CENTER_HEIGHT, holdableRef });
+  useHeldChair({
+    playerBodyRef: bodyRef,
+    feetOffset: CAPSULE_CENTER_HEIGHT,
+    aimYawRef,
+    holdableRef,
+  });
 
   // Rapier resolves gravity and contacts (pushing chairs); only the horizontal velocity is driven.
   useBeforePhysicsStep(() => {
@@ -109,6 +121,9 @@ export function Player() {
       />
       <group ref={modelRef} position={[0, -CAPSULE_CENTER_HEIGHT, 0]}>
         <ChibiCharacter isMovingRef={isMovingRef} />
+      </group>
+      <group position-y={-CAPSULE_CENTER_HEIGHT}>
+        <HoldZone holdableRef={holdableRef} />
       </group>
     </RigidBody>
   );

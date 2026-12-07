@@ -2,13 +2,16 @@
 
 import { Canvas } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
-import { Suspense } from 'react';
+import { Suspense, useRef } from 'react';
 import { CAMERA_OFFSET, CHARACTER_SPAWN, GRAVITY } from '../office.constants';
 import { OfficeChairs } from './office-chairs';
 import { OfficeMap } from './office-map';
 import { Player } from './player';
 
 export default function OfficeScene() {
+  // Handles of the furniture in the player's hold zone, refreshed every physics step.
+  const holdableRef = useRef(new Set<number>());
+
   return (
     <Canvas
       shadows="percentage"
@@ -37,8 +40,8 @@ export default function OfficeScene() {
       <Suspense fallback={null}>
         <Physics gravity={[0, GRAVITY, 0]} updatePriority={-1}>
           <OfficeMap />
-          <OfficeChairs />
-          <Player />
+          <OfficeChairs holdableRef={holdableRef} />
+          <Player holdableRef={holdableRef} />
         </Physics>
       </Suspense>
     </Canvas>

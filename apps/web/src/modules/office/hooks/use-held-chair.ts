@@ -13,7 +13,6 @@ import { getThrowVelocity } from '../lib/get-throw-velocity';
 import {
   CHAIR_HOLD_FOLLOW_SPEED,
   CHAIR_HOLD_HEIGHT,
-  CHAIR_HOLD_REACH,
   CollisionGroup,
   POINTER_RAY_LENGTH,
 } from '../office.constants';
@@ -32,10 +31,16 @@ type UseHeldChairOptions = {
   // Feet height below the player body's origin.
   feetOffset: number;
   aimYawRef: RefObject<number>;
+  holdableRef: RefObject<Set<number>>;
 };
 
-// Click a chair within reach to carry it over the head; click again to throw it toward the aim.
-export function useHeldChair({ playerBodyRef, feetOffset, aimYawRef }: UseHeldChairOptions) {
+// Click a chair in the hold zone to carry it over the head; click again to throw it toward the aim.
+export function useHeldChair({
+  playerBodyRef,
+  feetOffset,
+  aimYawRef,
+  holdableRef,
+}: UseHeldChairOptions) {
   const { rapier, world } = useRapier();
   const { camera, gl } = useThree();
   const heldBodyRef = useRef<RapierRigidBody | null>(null);
@@ -63,9 +68,26 @@ export function useHeldChair({ playerBodyRef, feetOffset, aimYawRef }: UseHeldCh
       heldBodyRef.current = null;
     };
 
+    const getNearestHoldable = (player: RapierRigidBody) => {
+      const feet = player.translation();
+      let nearest: RapierRigidBody | null = null;
+      let nearestDistance = Infinity;
+      for (const handle of holdableRef.current) {
+        const body = world.getRigidBody(handle);
+        if (!body) continue;
+        const chair = body.translation();
+        const distance = Math.hypot(chair.x - feet.x, chair.z - feet.z);
+        if (distance >= nearestDistance) continue;
+        nearest = body;
+        nearestDistance = distance;
+      }
+      return nearest;
+    };
+
+    // The clicked holdable chair, else the nearest one in the zone.
     const holdClicked = (event: PointerEvent) => {
       const player = playerBodyRef.current;
-      if (!player) return;
+      if (!player || holdableRef.current.size === 0) return;
 
       const rect = canvas.getBoundingClientRect();
       helpers.pointer.set(
@@ -83,12 +105,10 @@ export function useHeldChair({ playerBodyRef, feetOffset, aimYawRef }: UseHeldCh
         undefined,
         player,
       );
-      const body = hit?.collider.parent();
-      if (!body?.isDynamic()) return;
-
-      const chair = body.translation();
-      const feet = player.translation();
-      if (Math.hypot(chair.x - feet.x, chair.z - feet.z) > CHAIR_HOLD_REACH) return;
+      const clicked = hit?.collider.parent();
+      const body =
+        clicked && holdableRef.current.has(clicked.handle) ? clicked : getNearestHoldable(player);
+      if (!body) return;
 
       heldGroupsRef.current = body.collider(0).collisionGroups();
       setCollisionGroups(body, HELD_COLLISION_GROUPS);
@@ -105,7 +125,7 @@ export function useHeldChair({ playerBodyRef, feetOffset, aimYawRef }: UseHeldCh
 
     canvas.addEventListener('pointerdown', onPointerDown);
     return () => canvas.removeEventListener('pointerdown', onPointerDown);
-  }, [aimYawRef, camera, gl, helpers, playerBodyRef, rapier, world]);
+  }, [aimYawRef, camera, gl, helpers, holdableRef, playerBodyRef, rapier, world]);
 
   useBeforePhysicsStep(({ timestep }) => {
     const held = heldBodyRef.current;

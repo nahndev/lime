@@ -45,8 +45,17 @@ export const CHAIR_THROW_SPEED = 5;
 export const CHAIR_THROW_LIFT = 3;
 export const CHAIR_THROW_SPIN = 4;
 
-// Horizontal distance from the player within which a clicked chair can be held.
-export const CHAIR_HOLD_REACH = 1.6;
+// Cylinder around the player, from the feet up: furniture touching it can be held.
+export const HOLD_ZONE_RADIUS = 1;
+export const HOLD_ZONE_HALF_HEIGHT = 0.5;
+export const HOLD_ZONE_OPACITY = 0.25;
+export const HoldZoneColor = {
+  IDLE: "#60a5fa",
+  ACTIVE: "#f59e0b",
+} as const;
+
+// Click icon above a holdable chair's origin.
+export const CHAIR_CLICK_ICON_HEIGHT = 0.95;
 // Held chair's origin above the player's feet: carried over the head, clear of the capsule.
 export const CHAIR_HOLD_HEIGHT = 1.25;
 export const CHAIR_HOLD_FOLLOW_SPEED = 15;
